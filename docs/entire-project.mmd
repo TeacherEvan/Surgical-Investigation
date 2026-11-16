@@ -1,4 +1,7 @@
 flowchart TB
+    accTitle: Surgical-Investigation Full System Architecture
+    accDescr: End-to-end overview from user prompt and Step 0 mode selection through the 7-step core investigation, composed AgentSurgery family skills, Investigator multi-format outputs, Project-Manager Plan-First and YOLO modes, and Step 9 verification.
+
     subgraph ClientLayer["User Interaction & Activation"]
         UserPrompt["User Prompt: 'Investigate project'"] --> S0["Step 0: Mode Selection Prompt"]
         S0 --> S05["Step 0.5: Search Strategy Inferred/Selected"]
@@ -6,30 +9,33 @@ flowchart TB
 
     subgraph OrchestrationCore["Surgical-Investigation Core"]
         S05 --> AuditLoop["7-Step Surgical Investigation Core"]
-        AuditLoop --> Step1["1. Scope Definition"]
+        AuditLoop --> Step1["1. Scope Definition & Identity Check"]
         AuditLoop --> Step2["2. Mission Verification"]
-        AuditLoop --> Step3["3. Dependency Audit"]
-        AuditLoop --> Step4["4. Best Practices Assessment"]
+        AuditLoop --> Step3["3. Dependency & SBOM Audit"]
+        AuditLoop --> Step4["4. Best Practices & WCAG Assessment"]
         AuditLoop --> Step5["5. Optimality Check"]
         AuditLoop --> Step6["6. Agent Files Audit"]
         AuditLoop --> Step7["7. External Research"]
     end
 
-    subgraph SkillComposition["Composed AgentSurgery Skills"]
-        Step3 -.-> SO["surgical-orchestration (Parallel Manifest Checks)"]
-        Step3 -.-> SIMPL["surgical-implementation (Dep Audit)"]
-        Step4 -.-> CRQ["code-review-and-quality"]
+    subgraph SkillComposition["Composed AgentSurgery Family Skills"]
+        Step1 -.-> SO["surgical-orchestration (Parallel Dispatch)"]
+        Step3 -.-> SIMPL["surgical-implementation (Execution)"]
+        Step4 -.-> SA["surgical-audit (Verification & Audits)"]
         Step6 -.-> SHH["surgical-hermesdothealth (.hermes Health)"]
-        Step7 -.-> GC["grounded-citations & parallel-cli"]
-        Step7 -.-> CNM["competitor-news-monitor"]
+        Step4 -.-> SB["surgical-building & plastic-surgery"]
     end
 
     subgraph Deliverables["Outputs & Verification"]
         InvestigatorMode["Investigator Mode"] --> Formats["4 Deliverables (HTML, JSON, MD, SARIF)"]
-        ProjectManagerMode["Project-Manager Mode"] --> DirectBuild["YOLO Direct Build & Verify"]
+        PlanFirstMode["Project-Manager Plan-First"] --> PlanDoc["Step 8c: Implementation Plan Document"]
+        ProjectManagerMode["Project-Manager YOLO"] --> DirectBuild["Step 8b: Direct Build & Verify"]
         Formats --> EscalationGate["Best You Can Do Protocol"]
-        EscalationGate --> Verification["Step 9: Closeout & Superpowers Verification"]
+        PlanDoc --> Verification["Step 9: Verification & Closeout"]
+        DirectBuild --> Verification
+        EscalationGate --> Verification
     end
 
     AuditLoop --> InvestigatorMode
+    AuditLoop --> PlanFirstMode
     AuditLoop --> ProjectManagerMode

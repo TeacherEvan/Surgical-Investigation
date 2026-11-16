@@ -157,5 +157,5 @@ See mermaid-best-practices.md for:
 - **Don't weight all dimensions equally** — elicit user weights or use profile-based defaults
 - **Do surface source tier per option** — Tier 1 sources may differ per country
 - **Do include cross-border tax in logistics** — Double tax treaties, exit tax, wealth tax implications
-- **Do read_file before write_file** when overwriting existing report files — the write_file tool refuses with stale_write_blocked if the file wasn't freshly read in the current turn
+- **Do read existing report files before overwriting them** — many agent runtimes reject blind overwrites when the target file has not been read recently
 - **Do verify tool effects after network interruptions** — check if files were written before retrying; empty responses may still have executed

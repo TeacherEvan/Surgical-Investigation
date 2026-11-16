@@ -17,9 +17,11 @@
 
 ## 📦 Dependencies Audit
 
+> **SBOM:** `[CycloneDX / SPDX via osv-scanner, trivy, or syft]` · **Vulnerability Prioritization:** `[CVSS v4.0 + EPSS + CISA KEV + Reachability]`
+
 | Dependency | Current Version | Latest Version | Status | Notes |
 |------------|-----------------|----------------|--------|-------|
-| `[package-name]` | `[version]` | `[latest]` | `[GOOD|WARN|BAD]` | `[CVE / Maintenance / Alternative notes]` |
+| `[package-name]` | `[version]` | `[latest]` | `[GOOD|WARN|BAD]` | `[CVE / CVSS v4.0 / EPSS / KEV / Reachability / Alternative notes]` |
 
 ---
 
@@ -43,6 +45,12 @@
 ### Documentation
 - `[GOOD|WARN|BAD]` [Finding details with documentation accuracy check] — *Source: [Tier X: Citation]*
 
+### Accessibility (WCAG 2.2)
+- `[GOOD|WARN|BAD]` [Finding details for keyboard navigation, focus, contrast, landmarks, and reduced motion] — *Source: [Tier X: Citation]*
+
+### Observability
+- `[GOOD|WARN|BAD]` [Finding details for structured logging, metrics, and tracing] — *Source: [Tier X: Citation]*
+
 ---
 
 ## 📊 Implementation Optimality
@@ -59,21 +67,25 @@
 
 ### Backend Architecture
 ```mermaid
+%% Use architecture-beta when appropriate and include accTitle / accDescr
 [BACKEND MMD CONTENT]
 ```
 
 ### Frontend Architecture
 ```mermaid
+%% Include accTitle / accDescr
 [FRONTEND MMD CONTENT]
 ```
 
 ### Research Findings
 ```mermaid
+%% Include accTitle / accDescr
 [RESEARCH MMD CONTENT]
 ```
 
 ### Entire Project — Full System View
 ```mermaid
+%% Include accTitle / accDescr
 [ENTIRE PROJECT MMD CONTENT]
 ```
 

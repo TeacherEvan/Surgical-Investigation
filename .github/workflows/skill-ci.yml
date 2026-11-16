@@ -1,3 +1,4 @@
+---
 name: Skill Validation
 
 "on":
@@ -18,95 +19,54 @@ jobs:
         with:
           python-version: '3.12'
 
-      # Runs before `pip install` on purpose: it is dependency-free, so a
-      # missing pyyaml can never mask a conformance failure.
+      # Runs before pip install so missing libs cannot hide conformance errors.
       - name: Conformance gate (family standard)
-        run: python3 scripts/conform.py
+        run: python3 -B scripts/conform.py .
 
       - name: Install dependencies
         run: |
-          pip install pytest pyyaml
+          python3 -m pip install pytest pyyaml jsonschema ruff mypy yamllint \
+            check-jsonschema
 
-      - name: Validate SKILL.md frontmatter
+      - name: Validate SKILL.md metadata and budget
         run: |
-          python -c "
-          import yaml
-          with open('SKILL.md', 'r') as f:
-              content = f.read()
-          lines = content.split('---')
-          if len(lines) < 2:
-              raise ValueError('No YAML frontmatter found')
-          frontmatter = yaml.safe_load(lines[1])
-          assert 'name' in frontmatter, 'Missing name'
-          assert 'description' in frontmatter, 'Missing description'
-          assert 'version' in frontmatter, 'Missing version'
-          assert frontmatter['description'].startswith('Use when'), 'Description must start with \"Use when\"'
-          assert 'version' in frontmatter and frontmatter['version'], 'Version required'
-          print('Frontmatter valid:', frontmatter['name'], 'v' + str(frontmatter['version']))
-          "
+          python3 - <<'EOF'
+          import pathlib
+          text = pathlib.Path("SKILL.md").read_text(encoding="utf-8")
+          lines = text.splitlines()
+          assert len(lines) <= 300, f"SKILL.md too long: {len(lines)} lines"
+          assert len(text.encode("utf-8")) <= 20 * 1024, "SKILL.md > 20 KB"
+          assert "## When to Use" in text, "Missing When to Use"
+          assert "## Author" in text, "Missing Author"
+          print(f"SKILL.md OK ({len(lines)} lines, {len(text)} chars)")
+          EOF
 
-      - name: Check SKILL.md body
+      - name: Lint and typecheck Python scripts and tests
         run: |
-          python -c "
-          with open('SKILL.md', 'r') as f:
-              content = f.read()
-          lines = content.split('---')
-          body = '---'.join(lines[2:]) if len(lines) > 2 else ''
-          assert '## When to Use' in body, 'Missing When to Use section'
-          assert '## Skill Structure' in body, 'Missing Skill Structure section'
-          assert '## Author' in body, 'Missing Author section'
-          print('Body structure valid')
-          "
+          ruff check --no-cache --select E,W,F,I,B,UP,SIM,C901 \
+            scripts/ tests/
+          ruff format --check --no-cache scripts/ tests/
+          mypy --strict --cache-dir /tmp/mypy_cache scripts/
 
-      - name: Check templates
+      - name: Check templates and schemas
         run: |
-          test -f templates/report.html || (echo 'Missing templates/report.html'; exit 1)
-          test -f templates/report.json || (echo 'Missing templates/report.json'; exit 1)
-          test -f templates/report.md || (echo 'Missing templates/report.md'; exit 1)
-          test -f templates/report.sarif || (echo 'Missing templates/report.sarif'; exit 1)
-          echo 'Report templates found'
-
-      - name: Check references
-        run: |
-          for f in references/*.md; do
-            echo "Reference: $f"
+          for f in templates/report.html templates/report.json \
+            templates/report.schema.json templates/report.md \
+            templates/report.sarif AGENTS.md; do
+            test -f "$f" || { echo "Missing $f"; exit 1; }
           done
-          test -f references/search-strategy-system.md || (echo 'Missing search-strategy-system.md'; exit 1)
-          echo 'References valid'
+          check-jsonschema --check-metaschema templates/report.schema.json
+          check-jsonschema --schemafile templates/report.schema.json \
+            tests/fixtures/report.example.json \
+            docs/surgical-investigation-report.json
 
-      - name: Check scripts
+      - name: Check shell scripts and workflow YAML
         run: |
-          for f in scripts/*.sh; do
-            bash -n "$f" || (echo "Syntax error in $f"; exit 1)
-            test -x "$f" || (echo "$f is not executable"; exit 1)
-            echo "Script OK: $f"
-          done
-          python -c "import ast, pathlib; [ast.parse(p.read_text()) for p in pathlib.Path('scripts').glob('*.py')]" || (echo 'Python script syntax error'; exit 1)
-          echo 'Scripts valid'
+          bash -n scripts/sync-skill.sh
+          test -x scripts/sync-skill.sh
+          shellcheck -x scripts/sync-skill.sh
+          yamllint --strict .github/workflows/skill-ci.yml
 
-      - name: Check tests
+      - name: Run pytest suite (zero skipped)
         run: |
-          test -d tests || (echo 'Missing tests/ directory'; exit 1)
-          test -f tests/skills/test_surgical_investigation_skill.py || (echo 'Missing skill test file'; exit 1)
-          test -f tests/scripts/test_sync_skill_targets.py || (echo 'Missing sync-skill test file'; exit 1)
-          echo 'Tests present'
-
-      - name: Run tests
-        run: |
-          python -m pytest tests/ -v --tb=short
-
-      - name: Check file sizes
-        run: |
-          python -c "
-          import os
-          for root, dirs, files in os.walk('.'):
-              dirs[:] = [d for d in dirs if d not in ['.git', '.github', '__pycache__', '.cache', '.venv', 'node_modules']]
-              for f in files:
-                  if f.endswith('.py') or f.endswith('.md'):
-                      path = os.path.join(root, f)
-                      size = os.path.getsize(path)
-                      if size > 100 * 1024:
-                          print(f'WARNING: {path} is {size/1024:.1f}KB (limit ~100KB)')
-                      else:
-                          print(f'OK: {path} ({size/1024:.1f}KB)')
-          "
+          pytest -o cache_dir=/tmp/pytest_cache tests/ -v --tb=short

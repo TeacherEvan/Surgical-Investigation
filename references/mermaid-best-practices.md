@@ -61,6 +61,9 @@ Group by concern:
 
 ```mermaid
 graph TB
+    accTitle: Investigation Skill Step Group
+    accDescr: Core mode selection and strategy selection steps inside the Surgical-Investigation subgraph.
+
     subgraph Skill["Surgical-Investigation Skill"]
         S0["Mode Selection"]
         S05["Strategy Selection"]
@@ -91,12 +94,18 @@ Use fill colors for categories (optional but recommended):
 **Pipeline:**
 ```mermaid
 graph TB
+    accTitle: Linear Investigation Pipeline
+    accDescr: Sequential flow from Step 1 through Step 4.
+
     A[Step 1] --> B[Step 2] --> C[Step 3] --> D[Step 4]
 ```
 
 **Parallel (Full-Sweep):**
 ```mermaid
 graph TB
+    accTitle: Full-Sweep Strategy Fan-Out
+    accDescr: Parallel subagent fan-out across codebase-first, targeted-docs, and error-driven research.
+
     FS[Full-Sweep] --> CF[codebase-first]
     FS --> TD[targeted-docs]
     FS --> ED[error-driven]
@@ -105,13 +114,19 @@ graph TB
 **Orchestration (Skill Composition):**
 ```mermaid
 graph TB
-    SI[Surgical-Investigation] -.-> SO[surgical-orchestration]
+    accTitle: Skill Composition Graph
+    accDescr: Orchestrator delegation to surgical-orchestration and surgical-implementation.
+
+    SI[surgical-investigation] -.-> SO[surgical-orchestration]
     SI -.-> SIMPL[surgical-implementation]
 ```
 
 **Comparative Decision Tree (Country A vs Country B):**
 ```mermaid
 graph TB
+    accTitle: Comparative Decision Tree
+    accDescr: Eligibility evaluation across Option A, Option B, and fallback pathways leading to a weighted decision matrix.
+
     Start([Start: Profile
 Criteria]) --> A{Option A
 Eligible?}
@@ -149,6 +164,8 @@ Score × Weight}
 **Parallel Timeline with Shared Foundation:**
 ```mermaid
 gantt
+    accTitle: Comparative Timeline Example
+    accDescr: Parallel execution timeline comparing Option A and Option B between shared foundation and convergent settlement phases.
     title Comparative Timeline: Option A vs Option B
     dateFormat YYYY-MM-DD
     section Shared Foundation
@@ -170,10 +187,10 @@ gantt
 
 ## Testing Diagrams
 
-Always verify Mermaid syntax before committing:
-- Use an online Mermaid editor or VS Code extension
-- Check that diagram renders in the HTML template
-- Confirm all node references exist in the code
+Always verify Mermaid 11 + `@mermaid-js/layout-elk` rendering before committing:
+- Load the generated HTML report in headless Chromium/Brave or Mermaid Live and check console logs for 0 parse/layout errors
+- Confirm `<svg>` elements emit `<title>` and `<desc>` from `accTitle` / `accDescr`
+- Confirm all node references exist in the diagram and stay within <=50 nodes
 
 If a diagram fails to render:
 - The HTML report will show a placeholder message

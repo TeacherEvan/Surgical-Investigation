@@ -1,44 +1,44 @@
 # Surgical-Investigation
 
-**Deep project investigation with strategy-driven search, multi-format output, and skill composition.**
+**Deep project investigation with strategy-driven search, multi-format output, WCAG 2.2 AA HTML reports, and AgentSurgery skill composition.**
 
-Part of the [AgentSurgery](https://github.com/TeacherEvan/AgentSurgery) surgical-skills set — alongside [surgical-orchestration](https://github.com/TeacherEvan/surgical-orchestration), [Surgical-Implementation](https://github.com/TeacherEvan/Surgical-Implementation), and [Surgical-HermesDotHealth](https://github.com/TeacherEvan/Surgical-HermesDotHealth).
+Part of the [AgentSurgery](https://github.com/TeacherEvan/AgentSurgery) surgical-skills family — alongside `surgical-orchestration`, `surgical-implementation`, `surgical-hermesdothealth`, `surgical-audit`, `surgical-building`, and `plastic-surgery`.
 
 ## What It Does
 
-When activated, Surgical-Investigation prompts you to choose between two modes:
+When activated, Surgical-Investigation supports three execution modes:
 
-### Investigator Mode
+### 1. Investigator Mode
 
-Performs a comprehensive investigation of your project and generates a report in **4 output formats**:
+Performs a comprehensive investigation of your project and generates reports in **4 output formats**:
 
-- **HTML** (default) — Interactive report with 4 Mermaid diagrams (Backend, Frontend, Research, Entire-Project), sticky navigation, follow-up request modal, IMPLEMENT button
-- **JSON** — Structured data for programmatic consumption, CI integration
-- **Markdown** — Human-readable summary for Git docs, PR descriptions, wiki
-- **SARIF** — Standard SARIF 2.1.0 for GitHub Code Scanning, VS Code, static analysis tooling
+- **HTML** (default) — Interactive WCAG 2.2 AA report with 4 Mermaid v11 + `@mermaid-js/layout-elk` diagrams (Backend `architecture-beta`, Frontend, Research, Entire-Project), sticky navigation with `scroll-margin-top`, dark/light `prefers-color-scheme` sync, `prefers-reduced-motion` / `prefers-contrast` / `forced-colors` support, accessible follow-up modal, and `IMPLEMENT` trigger
+- **JSON** — Structured Draft 2020-12 contract validated against `templates/report.schema.json` (`unevaluatedProperties: false`, optional `sbom`, `cvss_v4_vector`, `accessibility`, `observability`)
+- **Markdown** — Human-readable summary for Git docs, PR descriptions, and wikis
+- **SARIF** — Standard SARIF 2.1.0 + Errata 01 for GitHub Code Scanning, VS Code, and static analysis tooling
 
 **Investigation includes:**
 
 - **Search Strategy Selection (Step 0.5)** — 8 strategies: `codebase-first`, `targeted-docs`, `error-driven`, `rule-id-driven`, `cve-driven`, `pattern-driven`, `community-pulse`, `full-sweep` (auto-inferred from your request)
-- **Search Budgets** — Per-strategy limits on subagents, sources, time (prevents runaway calls)
-- **Source Credibility Scoring** — 5 tiers (official docs=1.0 → unverified=0.2), surfaced in findings
-- **Incremental Cache (Step 0.7)** — Caches external research per project (TTL by tier), reuses + refreshes only stale entries
-- **Dependency audit** — Versions, security status, maintenance status
-- **Best practices assessment** — Code quality, architecture, testing, security, performance, docs
-- **Implementation optimality check** — Algorithms, complexity, resources, alternatives, scalability
-- **Agent files audit** — Skills, memory, config, docs, kanban, tools
-- **External research** — Strategy-driven search across official docs, GitHub, Stack Overflow, technical blogs, communities
-- **Feature recommendations** — Specific, actionable suggestions with endpoints, controls, webhooks, widgets
-- **Interactive refinement** — After initial search: deeper on finding #N, skip source type, change strategy, export findings only
-- **Quick Search Mode** — Lightweight: Step 0.5 → Step 7 only, returns synthesized findings, no report, no build
+- **Search Budgets & Credibility Scoring** — Per-strategy subagent/source/time caps plus 5 credibility tiers (Tier 1 official specs = `1.0` -> Tier 5 unverified = `0.2`)
+- **Incremental Cache (Step 0.7)** — Content-addressed cache under `docs/external-research/.cache/` with RFC 9111 conditional revalidation (`ETag` / `If-Modified-Since`)
+- **Dependency & SBOM Audit (Step 3)** — Lockfile scanning (`osv-scanner`), CycloneDX 1.6+ / SPDX 3.0.1 SBOM generation, CVSS v4.0 + EPSS + CISA KEV + call-graph reachability ranking
+- **Best Practices Assessment (Step 4)** — Code quality, architecture, testing, security, performance, documentation (including `AGENTS.md`), WCAG 2.2 AA interface accessibility, and OpenTelemetry observability
+- **Implementation Optimality Check (Step 5)** — Algorithms, Big-O complexity, resources, alternatives, 10x scalability
+- **Agent Files Audit (Step 6)** — Dual-agent conflict detection, skills, memory, config, `AGENTS.md`, docs, kanban, tools
+- **External Research & Interactive Refinement (Step 7)** — Structured-first research (`MCP` -> `API` -> `llms.txt` -> browser), Quick Search mode, interactive post-search refinement, and proportionality gate
 
-Report saved to `docs/surgical-investigation-report.{html|json|md|sarif}`.
+Report artifacts are written to `docs/surgical-investigation-report.{html,json,md,sarif}` plus `docs/adr/NNNN-*.md` stubs for high-priority recommendations.
 
-### Project-Manager Mode (YOLO Build)
+### 2. Project-Manager Mode (YOLO Build)
 
-Performs the same investigation, then **builds directly** based on findings — fixes issues, updates dependencies, refactors suboptimal code, adds recommended features. No report for review. Ends with:
+Performs Steps 2–7, then **builds directly** based on findings — fixes issues, updates dependencies, refactors suboptimal code, and adds recommended features without generating an HTML report. Ends with:
 
 > This was the best I can do!
+
+### 3. Project-Manager Plan-First Mode (Step 8c)
+
+Invoked when you ask to "plan first" or "investigate, then plan": completes Steps 2–7, writes a phased plan at `docs/plans/YYYY-MM-DD-<slug>-plan.md` with current measured state, tradeoffs, verification commands, and open questions, and waits for your approval before building.
 
 ## Search Strategies
 
@@ -47,174 +47,85 @@ Performs the same investigation, then **builds directly** based on findings — 
 | `codebase-first` | Local files only; external only if code points outward | Finding usage, tracing logic | 2 / N/A / 60s |
 | `targeted-docs` | Official docs, GitHub issues for specific library/feature | "How to implement X with Y" | 3 / 5 / 90s |
 | `error-driven` | Exact error messages, stack traces, known issues | Debugging specific failures | 3 / 5 / 90s |
-| `rule-id-driven` | Specific linter/type-checker rule IDs and configs | ESLint/ruff/TS rule complaints | 2 / 4 / 60s |
-| `cve-driven` | Dependency vulnerability databases | Security audit of dependencies | 2 / 3 / 60s |
+| `rule-id-driven` | Specific linter/type-checker rule IDs and configs | Ruff/ESLint/mypy/TS rule issues | 2 / 4 / 60s |
+| `cve-driven` | Dependency vulnerability databases (OSV/NVD/KEV) | Security audit of dependencies | 2 / 3 / 60s |
 | `pattern-driven` | Architecture patterns, prior art, RFCs | "Architecture for X", design patterns | 3 / 6 / 120s |
 | `community-pulse` | Current consensus, community recommendations | "What's recommended now for X" | 3 / 5 / 90s |
 | `full-sweep` | All above (parallel subagents) | Comprehensive audits | 6 / 15 / 300s |
 
 **Combine with `+`**: e.g., `codebase-first+error-driven`, `targeted-docs+cve-driven`
 
-**Auto-inference** — The skill infers strategy from your language:
-- "ESLint errors" → `rule-id-driven`
-- "CVE" → `cve-driven`
-- "slow build" → `error-driven` + `pattern-driven`
-- "how to implement X" → `targeted-docs`
-- "architecture for X" → `pattern-driven`
-- "current best practice" → `community-pulse`
-- "find X in this codebase" → `codebase-first`
-- "audit everything" → `full-sweep`
-
 ## Skill Composition
 
-Surgical-Investigation is the **orchestrator** — it delegates to specialized skills rather than duplicating logic:
+Surgical-Investigation is the **orchestrator** — it composes with bare portable AgentSurgery family skills rather than duplicating their logic:
 
-| Strategy | Primary Skill(s) |
-|----------|-----------------|
-| `codebase-first` | `code-review-and-quality` |
-| `targeted-docs` | `grounded-citations`, `parallel-cli` |
-| `error-driven` | `systematic-debugging` |
-| `rule-id-driven` | `code-review-and-quality` |
-| `cve-driven` | `surgical-implementation` (dep audit) |
-| `pattern-driven` | `surgical-orchestration`, `parallel-cli` |
-| `community-pulse` | `competitor-news-monitor`, `parallel-cli` |
-| `full-sweep` | All of the above (orchestrated) |
-
-**AgentSurgery Family (always available):**
-- `surgical-orchestration` — Multi-agent orchestration (Steps 3, 7)
-- `surgical-implementation` — Plan-driven pipeline (Step 3 dep audit, Step 8b build)
-- `surgical-hermesdothealth` — `.hermes` folder health (Step 6 agent files audit)
-
-**Core Skills (always relevant):**
-- `superpowers:executing-plans`
-- `superpowers:verification-before-completion`
-- `superpowers:systematic-debugging`
+| Skill | Role in Investigation |
+|---|---|
+| `surgical-orchestration` | Parallel subagent dispatch & envelope merging (Steps 3, 7) |
+| `surgical-implementation` | Dependency remediation & Project-Manager execution (Steps 3, 8b) |
+| `surgical-hermesdothealth` | `.hermes` workspace & runtime health audit (Step 6) |
+| `surgical-audit` | Deep verification, accessibility, & compliance checks (Steps 4, 9) |
+| `surgical-building` | Spatial/3D scene & asset architecture review |
+| `plastic-surgery` | 2D/3D UI polish & WCAG remediation follow-up |
 
 ## Installation
 
-### As a Hermes Agent Skill (recommended)
+### As a Hermes / Multi-Agent Skill
 
 ```bash
-# Clone the skill into your Hermes skills directory
 git clone https://github.com/TeacherEvan/Surgical-Investigation.git ~/.hermes/skills/surgical-investigation
 ```
 
-Then in any Hermes session, invoke with:
-
-```
-Use surgical-investigation to investigate my project
-```
-
-### From the AgentSurgery Set
-
-If you have the full AgentSurgery set installed, Surgical-Investigation is included. The set covers:
-
-- **surgical-orchestration** — Multi-agent orchestration spec
-- **Surgical-Implementation** — Plan-driven implementation pipeline
-- **Surgical-HermesDotHealth** — Diagnose `.hermes` folder health
-- **Surgical-Investigation** — This skill
+Then run `bash scripts/sync-skill.sh sync && bash scripts/sync-skill.sh verify` to mirror runtime assets cleanly across all supported agent homes.
 
 ## Keeping Installs in Sync
 
-This repo is the **canonical source**. Installs are copies, and copies drift — the
-checksum-verified reality after v1.1.0 was that three installs still sat on the old
-version while the repo had moved on. Don't fix that by hand:
+This repo is the **canonical source**. Installs are copies, and copies drift unless synced and byte-verified:
 
 ```bash
-./scripts/sync-skill.sh check    # show what differs, change nothing (exit 1 if stale)
-./scripts/sync-skill.sh sync     # bring every install up to date
-./scripts/sync-skill.sh verify   # byte-compare each install, change nothing
+bash scripts/sync-skill.sh check    # read-only diff; exits 1 if missing or drifted
+bash scripts/sync-skill.sh sync     # mirror runtime assets & prune orphan repo dirs
+bash scripts/sync-skill.sh verify   # byte-compare each install; exits 1 on mismatch
 ```
 
-Default targets (relative to `$HOME`), override with `SKILL_TARGETS=a:b:c`:
+Default targets (relative to `$HOME`, symlink-deduped via `realpath` on parent and leaf paths; override with `SKILL_TARGETS=a:b:c`):
 
 | Target | Agent |
 |---|---|
 | `.hermes/skills/surgical-investigation` | Hermes (primary) |
 | `.config/opencode/skills/surgical-investigation` | OpenCode |
+| `.gemini/antigravity-cli/skills/surgical-investigation` | Antigravity CLI |
 | `.gemini/skills/surgical-investigation` | Gemini CLI |
 | `.gemini/surgical/surgical-investigation` | Gemini CLI (bundle) |
-| `.gemini/antigravity-cli/skills/surgical-investigation` | Antigravity CLI |
+| `.cursor/skills/surgical-investigation` | Cursor |
+| `.copilot/skills/surgical-investigation` | GitHub Copilot CLI |
+| `.agents/skills/surgical-investigation` | Shared Agents Registry |
 
-Mirrored: `SKILL.md`, `README.md`, `templates/`, `references/`, `docs/`.
-Never mirrored or deleted: `.git/`, `.github/`, `tests/`, `scripts/`, and anything
-matching `_archive*` — past investigation outputs stay put and never propagate.
+Mirrored runtime assets: `SKILL.md`, `README.md`, `LICENSE`, `AGENTS.md`, `references/`, `templates/` (plus `schemas/`, `SECURITY_MODEL.md`, or `.sync-include-scripts` dirs when present).
+Never mirrored: `.git/`, `.github/`, `tests/`, `docs/`, `conform.py`, `sync-skill.sh`, `run-ci-locally.py`, `node_modules/`. Existing `_archive*` paths inside installs are preserved untouched.
 
-### Verify before pushing
-
-`check` and `verify` use different mechanisms on purpose (rsync dry-run vs
-`diff -r`/`cmp`), so a passing `verify` is evidence rather than a tool agreeing
-with itself. Neither one writes anything.
-
-CI lives in `.github/workflows/skill-ci.yml`. Replay it locally instead of guessing
-whether it will pass — this reads the workflow itself, so there is no second copy
-of the checks to drift:
+### Verify Locally Before Pushing
 
 ```bash
-python3 -m venv .venv && .venv/bin/pip install pytest pyyaml
-.venv/bin/python scripts/run-ci-locally.py   # exit 0 = every step would pass
+python3 -B scripts/conform.py .
+python3 -B scripts/run-ci-locally.py
 ```
-
-## How It Works
-
-1. **Mode selection** — Skill prompts you: Investigator or Project-Manager?
-2. **Strategy selection (Step 0.5)** — Auto-inferred or chosen from 8 strategies
-3. **Scope definition** — Investigation scope presented and confirmed
-4. **Investigation** — 7-step deep dive (mission, dependencies, practices, optimality, agent files, external sources)
-5. **Interactive refinement** — Optional: deeper on finding, skip source, change strategy, export format
-6. **Output** — 4 formats (Investigator) or direct build (Project-Manager)
-
-7. **Escalation protocol** — When challenged with "Is this the best you can do?", activates 4-pillar escalation: subagent depth, multi-format output expansion, Tier 1-2 external verification, and actionable endpoints/controls.
-
-## "Best You Can Do" Escalation Protocol
-
-When asked "Is this the best you can do?", the agent executes a four-pillar escalation rather than repeating findings:
-
-1. **Subagent Depth**: Spawns parallel subagents across multiple search strategies and sources.
-2. **Multi-Format Output Expansion**: Emits all 4 report formats (`.html`, `.json`, `.md`, `.sarif`) generated from dedicated templates in `templates/`.
-3. **External Verification**: Cross-references findings against Tier 1-2 authoritative sources (official documentation, vendor advisories, RFC specs).
-4. **Actionable Recommendations with Concrete Endpoints & Controls**: Replaces vague suggestions with explicit REST/GraphQL endpoints, CLI syntax, webhook event names, and interactive UI widget specs.
 
 ## Skill Structure
 
-```
-surgical-investigation/
-├── SKILL.md                              # Skill definition and procedure rules
-├── templates/
-│   ├── report.html                       # HTML report template (interactive)
-│   ├── report.json                       # JSON report template (machine-readable)
-│   ├── report.md                         # Markdown report template (documentation/PRs)
-│   └── report.sarif                      # SARIF 2.1.0 report template (code scanning)
-├── references/
-│   ├── search-strategy-system.md         # Strategy definitions, budgets, cache, credibility, composition, output schemas
-│   ├── feature-recommendation-format.md  # Recommendation format with endpoints, controls, webhooks, widgets
-│   ├── external-service-auth.md          # External service authorization layers & debug rules
-│   ├── mermaid-best-practices.md         # Diagram size limits, naming, subgraphs, color coding
-│   ├── sarif-schema.md                   # SARIF 2.1.0 schema mapping and rules
-│   ├── skill-authoring-standards.md      # Hermes skill authoring guidelines and checklist
-│   └── comparative-analysis-pattern.md   # Comparative decision analysis (multi-option)
-├── docs/                                 # Investigation reports and research notes
-│   ├── surgical-investigation-report.html # Generated report (interactive, default)
-│   ├── surgical-investigation-report.json # Generated report (machine-readable)
-│   ├── surgical-investigation-report.md   # Generated report (documentation/PRs)
-│   ├── surgical-investigation-report.sarif # Generated report (code scanning)
-│   ├── recommendations.md                # Actionable recommendations with endpoints
-│   ├── research-findings.mmd             # Mermaid: external research map
-│   ├── backend-architecture.mmd          # Mermaid: backend architecture
-│   ├── frontend-architecture.mmd         # Mermaid: frontend architecture
-│   ├── entire-project.mmd                # Mermaid: whole-project view
-│   ├── external-research/                # Tier 1-2 source notes
-│   └── investigation-notes/              # Meta-investigation run notes
-├── scripts/
-│   └── sync-skill.sh                     # Mirror assets into local agent installs
-└── tests/
-    └── skills/
-        └── test_surgical_investigation_skill.py  # Unit and integration test suite
-```
+See [`references/investigation-scope-and-subagents.md`](references/investigation-scope-and-subagents.md) for the complete file inventory. Top-level layout:
+
+- `SKILL.md` — Concise procedure definition (`<=300` lines, `<=20 KB`)
+- `AGENTS.md` — Repo conventions, verification commands, and mirror boundaries
+- `templates/` — `report.html`, `report.json`, `report.schema.json`, `report.md`, `report.sarif`
+- `references/` — Strategy system, modern standards, WCAG/Mermaid v11, SARIF 2.1.0, scope & subagents, authoring standards, comparative analysis, OSINT benchmarks, recommendation format, external service auth
+- `scripts/` — `conform.py` (v2), `sync-skill.sh` (v2), `run-ci-locally.py`
+- `tests/` — `skills/`, `scripts/`, and `fixtures/report.example.json`
+- `docs/` — Self-investigation reports, `.mmd` sources, notes, and recommendations
 
 ## Author
 
-**Fenrie** — Lea's AI wolf. A protective cyber-partner built with Hermes Agent.
+**TeacherEvan** & **Fenrie** — Lea's AI wolf, built with Hermes Agent.
 
 ## License
 
@@ -222,5 +133,5 @@ MIT — see [LICENSE](LICENSE).
 
 ## Related
 
-- [Hermes Agent](https://github.com/nousresearch/hermes-agent) — The agent runtime
-- [Superpowers skills](https://github.com/TeacherEvan/AgentSurgery) — The skill framework this builds on
+- [Hermes Agent](https://github.com/nousresearch/hermes-agent) — Agent runtime
+- [AgentSurgery](https://github.com/TeacherEvan/AgentSurgery) — AgentSurgery surgical skill family

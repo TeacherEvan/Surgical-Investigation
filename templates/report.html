@@ -5,12 +5,31 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="color-scheme" content="dark light">
     <title>Surgical Investigation Report — [PROJECT NAME]</title>
-    <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
-    <script>
+    <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    import elkLayouts from 'https://cdn.jsdelivr.net/npm/@mermaid-js/layout-elk@0/dist/mermaid-layout-elk.esm.min.mjs';
+
+    mermaid.registerLayoutLoaders(elkLayouts);
+    const isLight = window.matchMedia('(prefers-color-scheme: light)').matches;
     mermaid.initialize({
-        startOnLoad: true,
-        theme: 'dark',
-        themeVariables: {
+        startOnLoad: false,
+        layout: 'elk',
+        theme: isLight ? 'default' : 'dark',
+        themeVariables: isLight ? {
+            primaryColor: '#0969da',
+            primaryTextColor: '#1f2328',
+            primaryBorderColor: '#d0d7de',
+            lineColor: '#57606a',
+            secondaryColor: '#ffffff',
+            tertiaryColor: '#f6f8fa',
+            background: '#ffffff',
+            cardBackground: '#ffffff',
+            mainBkg: '#ffffff',
+            nodeBorder: '#d0d7de',
+            clusterBkg: '#f6f8fa',
+            titleColor: '#1f2328',
+            edgeLabelBackground: '#ffffff'
+        } : {
             primaryColor: '#58a6ff',
             primaryTextColor: '#e6edf3',
             primaryBorderColor: '#30363d',
@@ -26,6 +45,16 @@
             edgeLabelBackground: '#161b22'
         }
     });
+    const renderDiagrams = () => {
+        if (document.querySelector('.mermaid')) {
+            void mermaid.run({ querySelector: '.mermaid' });
+        }
+    };
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', renderDiagrams, { once: true });
+    } else {
+        renderDiagrams();
+    }
     </script>
     <style>
         :root {
@@ -36,18 +65,59 @@
             --border: #30363d;
             --card: #161b22;
             --muted: #8b949e;
-            --good: #3fb950;
-            --warn: #d29922;
-            --bad: #f85149;
+            --good: #56d364;
+            --warn: #e3b341;
+            --bad: #ffa198;
             --wolf: #cBCC4F;
         }
         * { box-sizing: border-box; margin: 0; padding: 0; }
+        html {
+            scroll-padding-top: 76px;
+            scroll-behavior: smooth;
+        }
+        section[id],
+        [id] {
+            scroll-margin-top: 76px;
+        }
         body {
             font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
             background: var(--bg);
             color: var(--fg);
             line-height: 1.7;
             min-height: 100vh;
+            overflow-x: hidden;
+        }
+        :focus-visible {
+            outline: 3px solid var(--accent);
+            outline-offset: 2px;
+        }
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+        .skip-link {
+            position: absolute;
+            left: -9999px;
+            top: 0;
+            z-index: 1100;
+            background: var(--card);
+            color: var(--fg);
+            border: 2px solid var(--accent);
+            padding: 0.65rem 1rem;
+            border-radius: 6px;
+            font-weight: 600;
+            text-decoration: none;
+        }
+        .skip-link:focus {
+            left: 1rem;
+            top: 1rem;
         }
         .container {
             max-width: 1100px;
@@ -101,10 +171,13 @@
             text-decoration: none;
             font-size: 0.85rem;
             padding: 0.4rem 0.75rem;
+            min-height: 36px;
+            display: inline-flex;
+            align-items: center;
             border-radius: 6px;
             transition: background 0.15s;
         }
-        .nav a:hover { background: rgba(88, 166, 255, 0.1); }
+        .nav a:hover { background: rgba(88, 166, 255, 0.12); }
         .nav .nav-label {
             color: var(--muted);
             font-size: 0.75rem;
@@ -119,6 +192,8 @@
             border-radius: 10px;
             padding: 1.5rem;
             margin-bottom: 1.5rem;
+            overflow-x: auto;
+            max-width: 100%;
         }
         .card h2 {
             font-size: 1.25rem;
@@ -134,17 +209,20 @@
             margin: 1.25rem 0 0.5rem;
             color: var(--accent);
         }
+        .card ul {
+            padding-left: 1.5rem;
+        }
         /* Findings */
         .finding {
             padding: 0.85rem 1rem;
             margin: 0.6rem 0;
             border-radius: 6px;
             border-left: 3px solid var(--border);
-            background: rgba(255,255,255,0.02);
+            background: rgba(255, 255, 255, 0.02);
         }
-        .finding.good  { border-left-color: var(--good);  background: rgba(63,185,80,0.06); }
-        .finding.warn  { border-left-color: var(--warn);  background: rgba(210,153,34,0.06); }
-        .finding.bad   { border-left-color: var(--bad);   background: rgba(248,81,73,0.06); }
+        .finding.good { border-left-color: #3fb950; background: rgba(63, 185, 80, 0.06); }
+        .finding.warn { border-left-color: #d29922; background: rgba(210, 153, 34, 0.06); }
+        .finding.bad  { border-left-color: #f85149; background: rgba(248, 81, 73, 0.06); }
         .finding .tag {
             display: inline-block;
             font-size: 0.7rem;
@@ -155,9 +233,9 @@
             border-radius: 4px;
             margin-bottom: 0.4rem;
         }
-        .finding.good .tag { background: rgba(63,185,80,0.2);  color: var(--good); }
-        .finding.warn .tag { background: rgba(210,153,34,0.2);  color: var(--warn); }
-        .finding.bad  .tag { background: rgba(248,81,73,0.2);   color: var(--bad);  }
+        .finding.good .tag { background: rgba(63, 185, 80, 0.2);  color: #7ee787; }
+        .finding.warn .tag { background: rgba(210, 153, 34, 0.2); color: #f2cc60; }
+        .finding.bad  .tag { background: rgba(248, 81, 73, 0.2);  color: #ffa198; }
         .finding p { margin: 0.3rem 0 0; font-size: 0.95rem; }
         .finding .source {
             font-size: 0.8rem;
@@ -186,19 +264,26 @@
             padding: 0.6rem 0.75rem;
             border-bottom: 1px solid var(--border);
             vertical-align: top;
+            overflow-wrap: anywhere;
+            word-break: break-word;
         }
         tr:last-child td { border-bottom: none; }
-        .status-badge {
+        .status-badge,
+        .badge {
             display: inline-block;
             padding: 0.15rem 0.5rem;
             border-radius: 4px;
             font-size: 0.75rem;
             font-weight: 600;
         }
-        .status-ok   { background: rgba(63,185,80,0.15); color: var(--good); }
-        .status-warn { background: rgba(210,153,34,0.15); color: var(--warn); }
-        .status-bad  { background: rgba(248,81,73,0.15);  color: var(--bad);  }
-        .status-unknown { background: rgba(139,148,158,0.15); color: var(--muted); }
+        .status-ok,
+        .badge-good { background: rgba(63, 185, 80, 0.15); color: #56d364; }
+        .status-warn,
+        .badge-warn { background: rgba(210, 153, 34, 0.15); color: #e3b341; }
+        .status-bad,
+        .badge-bad  { background: rgba(248, 81, 73, 0.15); color: #ffa198; }
+        .status-unknown,
+        .badge-unknown { background: rgba(139, 148, 158, 0.15); color: #b1bac4; }
         /* Mermaid */
         .diagram-wrap {
             background: var(--card);
@@ -239,9 +324,9 @@
             padding: 0.2rem 0.6rem;
             border-radius: 4px;
         }
-        .priority-high   { background: rgba(248,81,73,0.2);  color: var(--bad); }
-        .priority-medium { background: rgba(210,153,34,0.2);  color: var(--warn); }
-        .priority-low    { background: rgba(63,185,80,0.2);   color: var(--good); }
+        .priority-high   { background: rgba(248, 81, 73, 0.2); color: #ffa198; }
+        .priority-medium { background: rgba(210, 153, 34, 0.2); color: #e3b341; }
+        .priority-low    { background: rgba(63, 185, 80, 0.2); color: #56d364; }
         .rec .rec-title { font-weight: 600; font-size: 1rem; margin-bottom: 0.3rem; }
         .rec .rec-detail { font-size: 0.9rem; color: var(--muted); }
         /* Buttons */
@@ -256,7 +341,9 @@
         .btn {
             display: inline-flex;
             align-items: center;
+            justify-content: center;
             gap: 0.5rem;
+            min-height: 44px;
             padding: 0.75rem 1.5rem;
             border-radius: 8px;
             font-size: 0.95rem;
@@ -267,27 +354,43 @@
             text-decoration: none;
         }
         .btn-primary {
-            background: linear-gradient(135deg, var(--accent), #1f6feb);
-            color: #fff;
+            background-color: #0d419d;
+            background-image: linear-gradient(135deg, #1158c7, #0d419d);
+            color: #ffffff;
         }
-        .btn-primary:hover { opacity: 0.9; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(88,166,255,0.3); }
+        .btn-primary:hover {
+            opacity: 0.95;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(17, 88, 199, 0.35);
+        }
         .btn-secondary {
             background: transparent;
             border: 1px solid var(--accent);
             color: var(--accent);
         }
-        .btn-secondary:hover { background: rgba(88,166,255,0.1); }
+        .btn-secondary:hover { background: rgba(88, 166, 255, 0.12); }
         .btn-wolf {
-            background: linear-gradient(135deg, var(--wolf), #a0a000);
+            background-color: #b5b836;
+            background-image: linear-gradient(135deg, #d4d658, #b5b836);
             color: #0d1117;
         }
-        .btn-wolf:hover { opacity: 0.9; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(204,204,79,0.3); }
+        .btn-wolf:hover {
+            opacity: 0.95;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(204, 204, 79, 0.3);
+        }
+        .status-feedback {
+            margin-top: 0.75rem;
+            font-size: 0.85rem;
+            color: var(--good);
+            min-height: 1.2em;
+        }
         /* Modal */
         .modal-overlay {
             display: none;
             position: fixed;
             inset: 0;
-            background: rgba(0,0,0,0.75);
+            background: rgba(0, 0, 0, 0.75);
             z-index: 1000;
             justify-content: center;
             align-items: center;
@@ -303,7 +406,7 @@
             width: 100%;
             max-height: 80vh;
             overflow-y: auto;
-            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
         }
         .modal h2 {
             font-size: 1.3rem;
@@ -323,7 +426,12 @@
             font-size: 0.9rem;
             resize: vertical;
         }
-        .modal textarea:focus { outline: none; border-color: var(--accent); }
+        .modal textarea::placeholder { color: var(--muted); opacity: 1; }
+        .modal textarea:focus-visible {
+            border-color: var(--accent);
+            outline: 3px solid var(--accent);
+            outline-offset: 2px;
+        }
         .modal .btn-row { border-top: none; padding-top: 0; margin-top: 1rem; }
         .modal-close {
             float: right;
@@ -333,6 +441,12 @@
             font-size: 1.5rem;
             cursor: pointer;
             line-height: 1;
+            min-width: 44px;
+            min-height: 44px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 6px;
         }
         .modal-close:hover { color: var(--fg); }
         /* Footer */
@@ -344,43 +458,164 @@
             color: var(--muted);
             font-size: 0.8rem;
         }
+        /* Light theme */
+        @media (prefers-color-scheme: light) {
+            :root {
+                --bg: #f6f8fa;
+                --fg: #1f2328;
+                --accent: #0969da;
+                --accent-warm: #bc4c00;
+                --border: #d0d7de;
+                --card: #ffffff;
+                --muted: #57606a;
+                --good: #116329;
+                --warn: #7d4e00;
+                --bad: #a40e26;
+                --wolf: #6e7700;
+            }
+            .header h1 {
+                background: linear-gradient(135deg, #0969da, #4d5800);
+                -webkit-background-clip: text;
+                -webkit-text-fill-color: transparent;
+                background-clip: text;
+            }
+            .nav { background: rgba(246, 248, 250, 0.95); }
+            .nav a:hover { background: rgba(9, 105, 218, 0.1); }
+            .finding { background: rgba(31, 35, 40, 0.03); }
+            .finding.good { border-left-color: #116329; background: rgba(17, 99, 41, 0.07); }
+            .finding.warn { border-left-color: #7d4e00; background: rgba(125, 78, 0, 0.07); }
+            .finding.bad  { border-left-color: #a40e26; background: rgba(164, 14, 38, 0.07); }
+            .finding.good .tag,
+            .status-ok,
+            .badge-good,
+            .priority-low { background: rgba(17, 99, 41, 0.14); color: #116329; }
+            .finding.warn .tag,
+            .status-warn,
+            .badge-warn,
+            .priority-medium { background: rgba(125, 78, 0, 0.14); color: #7d4e00; }
+            .finding.bad .tag,
+            .status-bad,
+            .badge-bad,
+            .priority-high { background: rgba(164, 14, 38, 0.14); color: #a40e26; }
+            .status-unknown,
+            .badge-unknown { background: rgba(87, 96, 106, 0.14); color: #424a53; }
+            .btn-secondary:hover { background: rgba(9, 105, 218, 0.08); }
+            .btn-wolf {
+                background-color: #b5b836;
+                background-image: linear-gradient(135deg, #d4d658, #b5b836);
+                color: #0d1117;
+            }
+        }
+        /* Reduced motion */
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto; }
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+            .btn-primary:hover,
+            .btn-wolf:hover { transform: none; }
+        }
+        /* Increased contrast */
+        @media (prefers-contrast: more) {
+            :root {
+                --border: #8b949e;
+                --muted: #c9d1d9;
+            }
+            .card,
+            .finding,
+            .rec,
+            .modal,
+            .diagram-wrap,
+            .btn-secondary { border-width: 2px; }
+            .nav a { text-decoration: underline; }
+            .finding .tag,
+            .status-badge,
+            .badge,
+            .rec-priority { border: 1px solid currentColor; }
+        }
+        @media (prefers-contrast: more) and (prefers-color-scheme: light) {
+            :root {
+                --border: #424a53;
+                --muted: #32383f;
+            }
+        }
+        /* Windows High Contrast / Forced Colors */
+        @media (forced-colors: active) {
+            .header h1 {
+                background: none;
+                -webkit-background-clip: border-box;
+                background-clip: border-box;
+                -webkit-text-fill-color: currentColor;
+                color: CanvasText;
+            }
+            .nav {
+                background: Canvas;
+                border-bottom: 2px solid ButtonText;
+            }
+            .card,
+            .finding,
+            .rec,
+            .modal,
+            .diagram-wrap { border: 1px solid CanvasText; }
+            .btn,
+            .status-badge,
+            .badge,
+            .rec-priority,
+            .finding .tag {
+                border: 1px solid ButtonText;
+                forced-color-adjust: auto;
+            }
+        }
         /* Responsive */
         @media (max-width: 640px) {
             .container { padding: 1rem; }
             .header h1 { font-size: 1.6rem; }
             .nav { overflow-x: auto; flex-wrap: nowrap; padding: 0.5rem 1rem; }
-            .nav a { font-size: 0.75rem; padding: 0.3rem 0.5rem; }
-            .btn { padding: 0.6rem 1rem; font-size: 0.85rem; }
+            .nav a { font-size: 0.75rem; padding: 0.3rem 0.5rem; min-height: 36px; }
+            .btn { padding: 0.6rem 1rem; font-size: 0.85rem; min-height: 44px; }
         }
         /* Print */
         @media print {
-            .nav, .btn-row, .modal-overlay { display: none !important; }
+            .skip-link, .nav, .btn-row, .modal-overlay { display: none !important; }
             body { background: #fff; color: #000; }
+            .header h1 {
+                background: none;
+                -webkit-background-clip: border-box;
+                background-clip: border-box;
+                -webkit-text-fill-color: currentColor;
+                color: #000;
+            }
             .card { border: 1px solid #ccc; background: #fff; }
         }
     </style>
 </head>
 <body>
 
+<a class="skip-link" href="#main-content">Skip to main content</a>
+
 <div class="container">
 
     <!-- HEADER -->
-    <div class="header">
-        <span class="wolf-mark">🐺</span>
+    <header class="header">
+        <span class="wolf-mark" aria-hidden="true">🐺</span>
         <h1>Surgical Investigation Report</h1>
         <div class="meta">
             <span>Project: <strong>[PROJECT NAME]</strong></span>
-            <span>│</span>
+            <span aria-hidden="true">│</span>
             <span>Generated: [DATE]</span>
-            <span>│</span>
+            <span aria-hidden="true">│</span>
             <span>Mode: <strong>Investigator</strong></span>
-            <span>│</span>
+            <span aria-hidden="true">│</span>
             <span>By: Fenrie</span>
         </div>
-    </div>
+    </header>
 
     <!-- STICKY NAV -->
-    <nav class="nav">
+    <nav class="nav" aria-label="Report sections">
         <span class="nav-label">Jump to:</span>
         <a href="#mission">Mission</a>
         <a href="#dependencies">Dependencies</a>
@@ -392,10 +627,12 @@
         <a href="#interactive">Interactive</a>
     </nav>
 
+    <main id="main-content">
+
     <!-- 1. MISSION -->
     <section id="mission">
         <div class="card">
-            <h2>🎯 Project Mission</h2>
+            <h2><span aria-hidden="true">🎯</span> Project Mission</h2>
             [MISSION CONTENT — stated purpose, success criteria, stated vs actual gap analysis]
         </div>
     </section>
@@ -403,7 +640,7 @@
     <!-- 2. DEPENDENCIES -->
     <section id="dependencies">
         <div class="card">
-            <h2>📦 Dependencies</h2>
+            <h2><span aria-hidden="true">📦</span> Dependencies</h2>
             <table>
                 <thead>
                     <tr>
@@ -424,7 +661,7 @@
     <!-- 3. BEST PRACTICES -->
     <section id="best-practices">
         <div class="card">
-            <h2>⚙️ Engineering Best Practices</h2>
+            <h2><span aria-hidden="true">⚙️</span> Engineering Best Practices</h2>
 
             <h3>Code Quality</h3>
             [GOOD/WARN/BAD findings with source citations]
@@ -443,13 +680,19 @@
 
             <h3>Documentation</h3>
             [GOOD/WARN/BAD findings with source citations]
+
+            <h3>Accessibility (WCAG 2.2)</h3>
+            [GOOD/WARN/BAD findings with source citations]
+
+            <h3>Observability</h3>
+            [GOOD/WARN/BAD findings with source citations]
         </div>
     </section>
 
     <!-- 4. OPTIMALITY -->
     <section id="optimality">
         <div class="card">
-            <h2>📊 Implementation Optimality</h2>
+            <h2><span aria-hidden="true">📊</span> Implementation Optimality</h2>
             [Algorithm choice analysis, complexity review, resource usage, alternative approaches considered, scalability assessment]
         </div>
     </section>
@@ -457,33 +700,33 @@
     <!-- 5. DIAGRAMS -->
     <section id="diagrams">
         <div class="card">
-            <h2>📐 Architecture Diagrams</h2>
+            <h2><span aria-hidden="true">📐</span> Architecture Diagrams</h2>
 
             <div class="diagram-wrap">
                 <div class="diagram-title">Backend Architecture</div>
                 <div class="mermaid">
-                [BACKEND MMD CONTENT]
+                [BACKEND MMD CONTENT — prefer architecture-beta with accTitle and accDescr]
                 </div>
             </div>
 
             <div class="diagram-wrap">
                 <div class="diagram-title">Frontend Architecture</div>
                 <div class="mermaid">
-                [FRONTEND MMD CONTENT]
+                [FRONTEND MMD CONTENT — include accTitle and accDescr]
                 </div>
             </div>
 
             <div class="diagram-wrap">
                 <div class="diagram-title">Research Findings</div>
                 <div class="mermaid">
-                [RESEARCH MMD CONTENT]
+                [RESEARCH MMD CONTENT — include accTitle and accDescr]
                 </div>
             </div>
 
             <div class="diagram-wrap">
                 <div class="diagram-title">Entire Project — Full System View</div>
                 <div class="mermaid">
-                [ENTIRE PROJECT MMD CONTENT]
+                [ENTIRE PROJECT MMD CONTENT — include accTitle and accDescr]
                 </div>
             </div>
         </div>
@@ -492,7 +735,7 @@
     <!-- 6. FINDINGS SUMMARY -->
     <section id="findings">
         <div class="card">
-            <h2>📋 Findings Summary</h2>
+            <h2><span aria-hidden="true">📋</span> Findings Summary</h2>
             [Consolidated list of all findings — good, warn, bad — with sources]
         </div>
     </section>
@@ -500,7 +743,7 @@
     <!-- 7. RECOMMENDATIONS -->
     <section id="recommendations">
         <div class="card">
-            <h2>💡 Recommendations</h2>
+            <h2><span aria-hidden="true">💡</span> Recommendations</h2>
             <p>These are actionable recommendations for the project, prioritized. Each includes what to do, why, and estimated effort.</p>
 
             [RECOMMENDATION ITEMS — one .rec block per recommendation]
@@ -525,7 +768,7 @@
     <!-- 8. INTERACTIVE FEATURES -->
     <section id="interactive">
         <div class="card">
-            <h2>🔧 Interactive Features</h2>
+            <h2><span aria-hidden="true">🔧</span> Interactive Features</h2>
 
             <h3>Report Features</h3>
             <ul>
@@ -537,11 +780,13 @@
 
             <h3>Request a Follow-up Investigation</h3>
             <p>Found something you want dug into further? Click below and tell me what to investigate.</p>
-            <button class="btn btn-secondary" onclick="openModal()">🔍 Request Follow-up</button>
+            <button class="btn btn-secondary" type="button" onclick="openModal()"><span aria-hidden="true">🔍</span> Request Follow-up</button>
 
             <h3 style="margin-top:1.5rem;">Implement Findings &amp; Recommendations</h3>
             <p>Ready to act on what was found? Click below to have Fenrie implement the findings and recommendations directly — following best practices from this investigation.</p>
-            <button class="btn btn-wolf" onclick="implementFindings()">🚀 IMPLEMENT FINDINGS/RECOMMENDATIONS</button>
+            <button class="btn btn-wolf" type="button" onclick="implementFindings()"><span aria-hidden="true">🚀</span> IMPLEMENT FINDINGS/RECOMMENDATIONS</button>
+
+            <div id="interactive-status" class="status-feedback" role="status" aria-live="polite"></div>
 
             <div class="btn-row" style="border-top:none; padding-top:0; margin-top:1.5rem;">
                 <p style="color:var(--muted); font-size:0.85rem; width:100%;">
@@ -551,58 +796,129 @@
         </div>
     </section>
 
+    </main>
+
     <!-- FOOTER -->
     <footer>
         <p>Surgical-Investigation Skill · Generated by Fenrie · [DATE]</p>
-        <p style="margin-top:0.3rem;">Stand back. I've got this. 🐺</p>
+        <p style="margin-top:0.3rem;">Stand back. I've got this. <span aria-hidden="true">🐺</span></p>
     </footer>
 
 </div>
 
 <!-- MODAL -->
-<div class="modal-overlay" id="modal">
-    <div class="modal">
-        <button class="modal-close" onclick="closeModal()">&times;</button>
-        <h2>🔍 Request Follow-up Investigation</h2>
-        <p>What would you like Fenrie to investigate further? Be specific — reference a finding number, a file, or describe what you want explored.</p>
+<div class="modal-overlay" id="modal" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" aria-describedby="modal-desc">
+        <button class="modal-close" type="button" aria-label="Close modal" onclick="closeModal()">&times;</button>
+        <h2 id="modal-title"><span aria-hidden="true">🔍</span> Request Follow-up Investigation</h2>
+        <p id="modal-desc">What would you like Fenrie to investigate further? Be specific — reference a finding number, a file, or describe what you want explored.</p>
+        <label for="followup-input" class="sr-only">Follow-up investigation request details</label>
         <textarea id="followup-input" placeholder="e.g. 'Expand on finding #3 — I want to know more about the auth flow issues'"></textarea>
+        <div id="followup-status" class="status-feedback" role="status" aria-live="polite"></div>
         <div class="btn-row">
-            <button class="btn btn-primary" onclick="submitFollowup()">Submit Request</button>
-            <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+            <button class="btn btn-primary" type="button" onclick="submitFollowup()">Submit Request</button>
+            <button class="btn btn-secondary" type="button" onclick="closeModal()">Cancel</button>
         </div>
     </div>
 </div>
 
 <script>
+let lastFocusedElement = null;
+
+function getFocusableElements(container) {
+    return Array.from(container.querySelectorAll(
+        'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'
+    )).filter((el) => !el.hidden && el.offsetParent !== null);
+}
+
+function deliverActionMessage(message, statusEl) {
+    if (window.hermes && typeof window.hermes.send === 'function') {
+        window.hermes.send(message);
+        if (statusEl) statusEl.textContent = 'Sent request to Fenrie.';
+        return;
+    }
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        navigator.clipboard.writeText(message).then(() => {
+            if (statusEl) {
+                statusEl.textContent = 'Copied prompt to clipboard — paste it as a new message to Fenrie.';
+            }
+        }).catch(() => {
+            if (statusEl) statusEl.textContent = message;
+            window.alert('Copy this and send it as a new message:\n\n' + message);
+        });
+        return;
+    }
+    if (statusEl) statusEl.textContent = message;
+    window.alert('Copy this and send it as a new message:\n\n' + message);
+}
+
 function openModal() {
-    document.getElementById('modal').classList.add('active');
+    lastFocusedElement = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const overlay = document.getElementById('modal');
+    overlay.classList.add('active');
+    overlay.setAttribute('aria-hidden', 'false');
+    const statusEl = document.getElementById('followup-status');
+    if (statusEl) statusEl.textContent = '';
     document.getElementById('followup-input').focus();
 }
+
 function closeModal() {
-    document.getElementById('modal').classList.remove('active');
+    const overlay = document.getElementById('modal');
+    if (!overlay.classList.contains('active')) return;
+    overlay.classList.remove('active');
+    overlay.setAttribute('aria-hidden', 'true');
+    if (lastFocusedElement && typeof lastFocusedElement.focus === 'function') {
+        lastFocusedElement.focus();
+    }
+    lastFocusedElement = null;
 }
+
 function submitFollowup() {
-    var query = document.getElementById('followup-input').value.trim();
-    if (!query) return;
+    const input = document.getElementById('followup-input');
+    const query = input.value.trim();
+    const statusEl = document.getElementById('followup-status');
+    if (!query) {
+        if (statusEl) statusEl.textContent = 'Please enter details before submitting.';
+        input.focus();
+        return;
+    }
     closeModal();
-    if (window.hermes && window.hermes.send) {
-        window.hermes.send('Follow-up investigation request: ' + query);
-    } else {
-        alert('Copy this and send it as a new message:\n\n' + query);
-    }
+    deliverActionMessage('Follow-up investigation request: ' + query, document.getElementById('interactive-status'));
 }
+
 function implementFindings() {
-    if (window.hermes && window.hermes.send) {
-        window.hermes.send('IMPLEMENT FINDINGS/RECOMMENDATIONS from the Surgical Investigation Report');
-    } else {
-        alert('Copy this and send it as a new message:\n\nIMPLEMENT FINDINGS/RECOMMENDATIONS from the Surgical Investigation Report');
-    }
+    deliverActionMessage(
+        'IMPLEMENT FINDINGS/RECOMMENDATIONS from the Surgical Investigation Report',
+        document.getElementById('interactive-status')
+    );
 }
-document.getElementById('modal').addEventListener('click', function(e) {
-    if (e.target === this) closeModal();
+
+document.getElementById('modal').addEventListener('click', (e) => {
+    if (e.target === e.currentTarget) closeModal();
 });
-document.addEventListener('keydown', function(e) {
-    if (e.key === 'Escape') closeModal();
+
+document.addEventListener('keydown', (e) => {
+    const overlay = document.getElementById('modal');
+    if (!overlay.classList.contains('active')) return;
+    if (e.key === 'Escape') {
+        e.preventDefault();
+        closeModal();
+        return;
+    }
+    if (e.key === 'Tab') {
+        const dialog = overlay.querySelector('.modal');
+        const focusable = getFocusableElements(dialog);
+        if (focusable.length === 0) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+            e.preventDefault();
+            last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+            e.preventDefault();
+            first.focus();
+        }
+    }
 });
 </script>
 

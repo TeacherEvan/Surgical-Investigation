@@ -1,69 +1,74 @@
 # Surgical Investigation Report — Surgical-Investigation
 
-> **Date:** 2026-10-13  
+> **Date:** 2026-11-15  
 > **Mode:** Investigator  
 > **Search Strategy:** `codebase-first + pattern-driven`  
-> **Status:** Escalation Executed: Best You Can Do (v1.2.0 Complete)  
+> **Status:** Upgrade Complete (v1.5.0 Verified)  
 
 ---
 
 ## 🎯 Project Mission
 
 - **Stated Mission:** Deep project investigation with strategy-driven search, multi-format output, and skill composition.
-- **Success Criteria:** 
-  1. Accurately audit any codebase across mission, dependencies, best practices, optimality, and agent configuration.
-  2. Produce 4 rich deliverables (HTML, JSON, Markdown, SARIF) and 4 embedded Mermaid diagrams.
-  3. YOLO-build fixes directly when invoked in Project-Manager mode.
+- **Success Criteria:**
+  1. Accurately audit any codebase across mission, dependencies/SBOM, best practices (including WCAG 2.2 AA and observability), optimality, and agent configuration.
+  2. Produce 4 deliverables (HTML, JSON Schema 2020-12, Markdown, SARIF 2.1.0) and 4 accessible Mermaid v11 diagrams (`architecture-beta` + `accTitle`/`accDescr`).
+  3. Support Investigator, Project-Manager Plan-First (Step 8c), and Project-Manager YOLO execution modes.
 - **Gap Analysis (Stated vs Actual):**
-  - **Previous State:** The skill defined 4 output formats, but only provided `report.html` in `templates/`, leaving JSON, Markdown, and SARIF unsupported. CI was failing due to missing standard Hermes body headings.
-  - **Current State:** Full multi-format template suite implemented (`report.json`, `report.md`, `report.sarif`), CI updated and passing, 85 automated tests passing in 0.02s, and all meta-investigation artifacts fully generated in `docs/`.
+  - Upgraded from v1.4.0 to v1.5.0: closed HTML WCAG 2.2 AA contrast/target/focus/reduced-motion gaps, migrated to Mermaid v11 + `@mermaid-js/layout-elk`, repaired `agentFiles[].type` schema compliance and SARIF file URI validity, extracted scope/subagent tables out of `SKILL.md` (`<=300` lines), and standardized canonical `conform.py` (v2) + 8-mirror `sync-skill.sh` (v2).
 
 ---
 
 ## 📦 Dependencies Audit
 
+> **SBOM Support:** CycloneDX / SPDX via `osv-scanner`, `trivy`, or `syft` · **Prioritization:** CVSS v4.0 + EPSS + CISA KEV + Reachability
+
 | Dependency | Current Version | Latest Version | Status | Notes |
 |------------|-----------------|----------------|--------|-------|
-| `python` | `>=3.10` | `3.12.7` | `GOOD` | Host execution environment |
-| `pytest` | `8.x` | `8.3.3` | `GOOD` | Dev dependency for test execution |
-| `pyyaml` | `6.x` | `6.0.2` | `GOOD` | YAML parser; resilient regex fallback added in tests |
-| `mermaid.js` | `10.x` | `10.9.1` | `GOOD` | CDN delivery in HTML template; zero build step required |
+| `python` | `>=3.10` | `3.13` | `GOOD` | Host execution environment |
+| `pytest` | `9.2.0` | `9.2.0` | `GOOD` | Zero-skip automated test execution |
+| `pyyaml` | `6.0.3` | `6.0.3` | `GOOD` | YAML parser; dependency-free fallback retained |
+| `jsonschema` | `4.26.0` | `4.26.0` | `GOOD` | Validates Draft 2020-12 report schema contract |
+| `mermaid` + `layout-elk` | `11.x` | `11.x` | `GOOD` | CDN ESM delivery with ELK layout and light/dark sync |
 
 ---
 
 ## ⚙️ Engineering Best Practices Assessment
 
 ### Code Quality
-- `GOOD` Procedural rules in `SKILL.md` are clean, maintainable, and strictly separated from topical references in `references/`. — *Source: [Tier 1: Skill Authoring Standards]*
-- `GOOD` Frontmatter description adheres to strict 60-character trigger constraints for LLM routing. — *Source: [Tier 1: Hermes Frontmatter Specs]*
+- `GOOD` Procedural rules in `SKILL.md` fit within `<=300` lines and `<=20 KB` while scripts pass `ruff` and `mypy --strict`. — *Source: [Tier 1: Skill Authoring Standards & scripts/]*
+- `GOOD` Frontmatter uses bare portable `related_skills`, quoted comma `author`, and `software-development` category. — *Source: [Tier 1: scripts/conform.py]*
 
 ### Architecture
-- `GOOD` Orchestrator architecture cleanly composes with AgentSurgery family skills (`surgical-orchestration`, `surgical-implementation`, `surgical-hermesdothealth`) without duplicate logic. — *Source: [Tier 1: AgentSurgery Ecosystem Architecture]*
-- `GOOD` Strict file separation between templates, references, documentation, and tests. — *Source: [Tier 1: Library Shape Principles]*
+- `GOOD` Orchestrator composes cleanly with all AgentSurgery family skills (`surgical-orchestration`, `surgical-implementation`, `surgical-hermesdothealth`, `surgical-audit`, `surgical-building`, `plastic-surgery`). — *Source: [Tier 1: AgentSurgery Family Architecture]*
 
 ### Testing
-- `GOOD` 85 comprehensive automated unit and integration tests passing in 0.02s. — *Source: [Tier 1: test_surgical_investigation_skill.py]*
-- `GOOD` Full coverage across frontmatter validity, body headings, 4 templates, SARIF rule validation, and escalation protocols. — *Source: [Tier 1: CI Workflow]*
+- `GOOD` Automated `pytest` suite covers skill frontmatter/structure, canonical scripts, Draft 2020-12 schema validation, and HTML WCAG rules with zero skips. — *Source: [Tier 1: tests/]*
 
 ### Security
-- `GOOD` Zero hardcoded tokens, secrets, or machine-local file paths. — *Source: [Tier 1: Code Quality Audit]*
-- `GOOD` External service authorization guide establishes clear multi-layer allowlist rules. — *Source: [Tier 1: references/external-service-auth.md]*
+- `GOOD` Zero hardcoded tokens, secrets, or machine-local file paths; schemas track CVSS v4.0 vectors, EPSS, KEV, reachability, and SBOM summaries. — *Source: [Tier 1: templates/report.schema.json]*
 
 ### Performance
-- `GOOD` Sub-millisecond test execution and bounded file sizes (<100KB per file) ensure zero latency impact on agent token contexts. — *Source: [Tier 1: CI Benchmarks]*
+- `GOOD` Single-pass validation and bounded markdown sizes prevent agent context exhaustion. — *Source: [Tier 1: CI Benchmarks]*
 
 ### Documentation
-- `GOOD` `README.md`, `SKILL.md`, and all references are 100% aligned with directory structure and test badges. — *Source: [Tier 1: Workspace Audit]*
+- `GOOD` `README.md`, `AGENTS.md`, `SKILL.md`, and `references/` are synchronized and verified against disk paths. — *Source: [Tier 1: scripts/conform.py]*
+
+### Accessibility (WCAG 2.2)
+- `GOOD` HTML templates and generated reports enforce >=4.5:1 composited contrast in dark and light themes, `scroll-margin-top: 76px`, `44x44` modal close targets, keyboard focus trapping, and reduced-motion/forced-colors media queries. — *Source: [Tier 1: W3C WCAG 2.2]*
+
+### Observability
+- `GOOD` `run-ci-locally.py` evaluates every CI check without short-circuiting, and SARIF results reference concrete file URIs. — *Source: [Tier 1: scripts/run-ci-locally.py & OASIS SARIF 2.1.0]*
 
 ---
 
 ## 📊 Implementation Optimality
 
-- **Algorithm Fit:** Frontmatter extraction uses dual-path parsing: PyYAML when available, fast zero-dependency regex fallback when running in minimal environments.
-- **Computational Complexity:** O(N) single-pass scans over text files with early exits.
-- **Resource Usage:** Minimal memory footprint (<10MB), total repository footprint <200KB.
-- **Alternative Approaches:** Declarative markdown procedure rules and decoupled template files avoid fragile AST compilation or complex domain-specific languages.
-- **Scalability (10x Load):** Handles arbitrary repository sizes by enforcing per-strategy search budgets and caching external results with tier-based TTLs.
+- **Algorithm Fit:** Frontmatter extraction combines `yaml.safe_load` with a fast fallback; `sync-skill.sh` resolves `realpath` across parent directories and leaf symlinks.
+- **Complexity:** O(N) single-pass scans over repository files and install roots.
+- **Resource Usage:** Minimal runtime memory footprint; HTML reports use CDN ESM modules without a heavy Node build step.
+- **Alternative Approaches:** Declarative markdown procedures plus Draft 2020-12 JSON Schema contracts balance LLM flexibility with deterministic validation.
+- **Scalability (10x Load):** Search budgets, cache TTLs, and proportional output gates handle large multi-repo investigations cleanly.
 
 ---
 
@@ -71,73 +76,69 @@
 
 ### Backend Architecture
 ```mermaid
-flowchart TD
-    subgraph Input["Execution Trigger"]
-        U["User Prompt / Audit Request"] --> S0["Step 0: Mode Selection Prompt"]
-        S0 --> Mode{"Selected Mode?"}
-    end
+architecture-beta
+    accTitle: Surgical-Investigation Backend Architecture Pipeline
+    accDescr: Pipeline connecting Step 0 mode selection through Steps 0.5 and 0.7 search strategy and cache lookup, Steps 1 through 7 core investigation, Steps 7.5 and 8a multi-format delivery, Steps 8b and 8c Project-Manager YOLO and Plan-First modes, and the 4-pillar Best You Can Do closeout.
 
-    subgraph InvestigatorFlow["Investigator Pipeline"]
-        Mode -->|1. Investigator| S05["Step 0.5: Search Strategy Selection"]
-        S05 --> S07["Step 0.7: Cache Lookup / Check Fingerprint"]
-        S07 --> S1["Step 1: Define Scope & Confirmation"]
-        S1 --> S2["Step 2: Mission Verification"]
-        S2 --> S3["Step 3: Dependency Audit"]
-        S3 --> S4["Step 4: Best Practices Assessment"]
-        S4 --> S5["Step 5: Optimality Analysis"]
-        S5 --> S6["Step 6: Agent Files Audit"]
-        S6 --> S7["Step 7: Strategy-Driven External Research"]
-        S7 --> S75["Step 7.5: Multi-Format Serialization"]
-        S75 --> S8a["Step 8a: Generate HTML, JSON, MD, SARIF & 4 Diagrams"]
-    end
+    group input(cloud)[Trigger and Mode Gate]
+    service user(server)[User Prompt] in input
+    service mode(cloud)[Step 0 Mode Gate] in input
 
-    subgraph ProjectManagerFlow["Project-Manager Pipeline (YOLO)"]
-        Mode -->|2. Project-Manager| S1PM["Steps 1-7: Same Deep Investigation"]
-        S1PM --> S8b["Step 8b: YOLO Direct Execution"]
-        S8b --> PMBuild["Apply Code Fixes & Refactors"]
-        PMBuild --> PMVerify["Verify Code & Pass Tests"]
-        PMVerify --> PMClose["Exact Phrase: 'This was the best I can do!'"]
-    end
+    group inv(server)[Investigator Pipeline]
+    service strategy(disk)[Steps 0.5-0.7 Strategy and Cache] in inv
+    service core(server)[Steps 1-7 Core Investigation] in inv
+    service formats(database)[Steps 7.5-8a Multi-Format Reports] in inv
 
-    subgraph EscalationGate["Escalation Subsystem"]
-        Challenge{"User Asks: 'Is this the best you can do?'"}
-        S8a --> Challenge
-        Challenge -->|Yes| Escalate["4-Pillar Escalation Protocol"]
-        Escalate --> P1["1. Subagent Depth"]
-        Escalate --> P2["2. Multi-Format Expansion"]
-        Escalate --> P3["3. External Verification Tier 1-2"]
-        Escalate --> P4["4. Actionable Endpoints & Controls"]
-        P1 & P2 & P3 & P4 --> S9["Step 9: Verification & Closeout"]
-    end
+    group pm(disk)[Project-Manager Modes]
+    service plan(disk)[Step 8c Plan-First Document] in pm
+    service yolo(server)[Step 8b YOLO Direct Execution] in pm
+
+    group esc(cloud)[Escalation and Verification]
+    service pillars(cloud)[4-Pillar Best You Can Do] in esc
+    service closeout(server)[Step 9 Verification and Closeout] in esc
+
+    user:R --> L:mode
+    mode:R --> L:strategy
+    strategy:R --> L:core
+    core:R --> L:formats
+    core:B --> T:plan
+    core:B --> T:yolo
+    formats:R --> L:pillars
+    pillars:R --> L:closeout
+    yolo:R --> L:closeout
+    plan:R --> L:closeout
 ```
 
 ### Frontend Architecture
 ```mermaid
 flowchart LR
+    accTitle: Surgical-Investigation Frontend Delivery Pipeline
+    accDescr: Data flow from synthesized findings and recommendations into interactive HTML, JSON Schema 2020-12 export, Markdown summaries, and SARIF 2.1.0 alerts for browser interactivity and CI gates.
+
     subgraph DataPipeline["Investigation Data Synthesis"]
         CoreData["Synthesized Findings & Recommendations"]
     end
 
     subgraph OutputFormats["Multi-Format Delivery (Step 7.5 & 8a)"]
-        CoreData --> HTMLOut["HTML Report (Interactive)"]
-        CoreData --> JSONOut["JSON Export (CI Automation)"]
+        CoreData --> HTMLOut["HTML Report (WCAG 2.2 AA)"]
+        CoreData --> JSONOut["JSON Export (Schema 2020-12)"]
         CoreData --> MDOut["Markdown Document (PRs & Wikis)"]
         CoreData --> SARIFOut["SARIF 2.1.0 (Code Scanning)"]
     end
 
     subgraph HTMLInteraction["HTML Report Interactivity"]
         HTMLOut --> Nav["Sticky Top Navigation Bar"]
-        HTMLOut --> MermaidRender["Inline Mermaid JS (Theme: Dark)"]
-        HTMLOut --> ModalTrigger["Follow-up Request Modal"]
+        HTMLOut --> MermaidRender["Mermaid v11 + ELK (Dark/Light Sync)"]
+        HTMLOut --> ModalTrigger["Accessible Follow-up Modal"]
         HTMLOut --> ImplementBtn["IMPLEMENT Button Trigger"]
-        
-        ModalTrigger --> AgentBridge["Hermes Agent Bridge / Window Event"]
+
+        ModalTrigger --> AgentBridge["Hermes Agent Bridge / Clipboard Fallback"]
         ImplementBtn --> AgentBridge
     end
 
     subgraph CIIntegration["CI / Static Analysis Consumption"]
         SARIFOut --> GHScan["GitHub Code Scanning Alerts"]
-        JSONOut --> AutomatedGates["Test & Quality Gates"]
+        JSONOut --> AutomatedGates["check-jsonschema & Quality Gates"]
         MDOut --> PRSummary["Pull Request Summary Comment"]
     end
 ```
@@ -145,6 +146,9 @@ flowchart LR
 ### Research Findings
 ```mermaid
 flowchart TD
+    accTitle: Surgical-Investigation Research and Credibility Architecture
+    accDescr: Eight search strategies in Step 0.5 feed the incremental fingerprint-keyed cache in Step 0.7 and Tier 1 through Tier 5 credibility weighting to rank verified findings and recommendations.
+
     subgraph Strategies["8 Search Strategies (Step 0.5)"]
         CF["codebase-first (Budget: 60s, 2 agents)"]
         TD["targeted-docs (Budget: 90s, 3 agents, 5 sources)"]
@@ -179,6 +183,9 @@ flowchart TD
 ### Entire Project — Full System View
 ```mermaid
 flowchart TB
+    accTitle: Surgical-Investigation Full System Architecture
+    accDescr: End-to-end overview from user prompt and Step 0 mode selection through the 7-step core investigation, composed AgentSurgery family skills, Investigator multi-format outputs, Project-Manager Plan-First and YOLO modes, and Step 9 verification.
+
     subgraph ClientLayer["User Interaction & Activation"]
         UserPrompt["User Prompt: 'Investigate project'"] --> S0["Step 0: Mode Selection Prompt"]
         S0 --> S05["Step 0.5: Search Strategy Inferred/Selected"]
@@ -186,32 +193,35 @@ flowchart TB
 
     subgraph OrchestrationCore["Surgical-Investigation Core"]
         S05 --> AuditLoop["7-Step Surgical Investigation Core"]
-        AuditLoop --> Step1["1. Scope Definition"]
+        AuditLoop --> Step1["1. Scope Definition & Identity Check"]
         AuditLoop --> Step2["2. Mission Verification"]
-        AuditLoop --> Step3["3. Dependency Audit"]
-        AuditLoop --> Step4["4. Best Practices Assessment"]
+        AuditLoop --> Step3["3. Dependency & SBOM Audit"]
+        AuditLoop --> Step4["4. Best Practices & WCAG Assessment"]
         AuditLoop --> Step5["5. Optimality Check"]
         AuditLoop --> Step6["6. Agent Files Audit"]
         AuditLoop --> Step7["7. External Research"]
     end
 
-    subgraph SkillComposition["Composed AgentSurgery Skills"]
-        Step3 -.-> SO["surgical-orchestration (Parallel Manifest Checks)"]
-        Step3 -.-> SIMPL["surgical-implementation (Dep Audit)"]
-        Step4 -.-> CRQ["code-review-and-quality"]
+    subgraph SkillComposition["Composed AgentSurgery Family Skills"]
+        Step1 -.-> SO["surgical-orchestration (Parallel Dispatch)"]
+        Step3 -.-> SIMPL["surgical-implementation (Execution)"]
+        Step4 -.-> SA["surgical-audit (Verification & Audits)"]
         Step6 -.-> SHH["surgical-hermesdothealth (.hermes Health)"]
-        Step7 -.-> GC["grounded-citations & parallel-cli"]
-        Step7 -.-> CNM["competitor-news-monitor"]
+        Step4 -.-> SB["surgical-building & plastic-surgery"]
     end
 
     subgraph Deliverables["Outputs & Verification"]
         InvestigatorMode["Investigator Mode"] --> Formats["4 Deliverables (HTML, JSON, MD, SARIF)"]
-        ProjectManagerMode["Project-Manager Mode"] --> DirectBuild["YOLO Direct Build & Verify"]
+        PlanFirstMode["Project-Manager Plan-First"] --> PlanDoc["Step 8c: Implementation Plan Document"]
+        ProjectManagerMode["Project-Manager YOLO"] --> DirectBuild["Step 8b: Direct Build & Verify"]
         Formats --> EscalationGate["Best You Can Do Protocol"]
-        EscalationGate --> Verification["Step 9: Closeout & Superpowers Verification"]
+        PlanDoc --> Verification["Step 9: Verification & Closeout"]
+        DirectBuild --> Verification
+        EscalationGate --> Verification
     end
 
     AuditLoop --> InvestigatorMode
+    AuditLoop --> PlanFirstMode
     AuditLoop --> ProjectManagerMode
 ```
 
@@ -219,10 +229,10 @@ flowchart TB
 
 ## 📋 Findings Summary
 
-- `GOOD` **Mission Alignment**: Skill purpose and implementation are 100% matched across code, tests, and documentation.
-- `GOOD` **Multi-Format Parity**: Complete templates implemented for HTML, JSON, Markdown, and SARIF.
-- `GOOD` **CI & Test Integrity**: All 85 test assertions pass in 0.02s without mandatory external dependencies.
-- `GOOD` **Escalation Protocol**: Formal 4-pillar response protocol codified and verified.
+- `GOOD` **Mission Alignment**: Stated purpose and v1.5.0 workflow implementation match across skills, references, templates, and tests.
+- `GOOD` **Multi-Format Parity & Schema**: HTML, JSON Schema 2020-12, Markdown, and SARIF 2.1.0 deliverables validate cleanly.
+- `GOOD` **WCAG 2.2 AA & Mermaid v11**: Reports support ELK layouts, >=4.5:1 composited contrast across dark/light themes, keyboard modal focus trapping, and reduced-motion rules.
+- `GOOD` **Canonical Conformance & Sync**: `conform.py` (v2) and `sync-skill.sh` (v2) standardize validation and 8-target installation across the AgentSurgery family.
 
 ---
 

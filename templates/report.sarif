@@ -6,7 +6,7 @@
       "tool": {
         "driver": {
           "name": "Surgical-Investigation",
-          "version": "1.4.0",
+          "version": "1.5.0",
           "informationUri": "https://github.com/TeacherEvan/Surgical-Investigation",
           "rules": [
             {
@@ -71,6 +71,11 @@
           },
           "properties": {
             "priority": "high",
+            "cve": "[OPTIONAL CVE OR GHSA ID]",
+            "cvss_v4_vector": "CVSS:4.0/[OPTIONAL VECTOR]",
+            "epss": 0.0,
+            "kev": false,
+            "reachable": true,
             "why": "[WHY THIS MATTERS]",
             "what": "[WHAT EXACTLY TO BUILD/CHANGE]",
             "effort": "[ESTIMATED EFFORT]",

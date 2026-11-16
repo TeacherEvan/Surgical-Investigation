@@ -1,79 +1,156 @@
 #!/usr/bin/env python3
 """Replay .github/workflows/skill-ci.yml locally, step by step.
 
-Reads the workflow itself (so there is no second copy of the checks to drift) and
-runs every `run:` block of the `validate` job inside the repo. `uses:` steps such
-as actions/checkout are skipped, since you are already in the checkout.
+Reads the workflow directly so there is no second copy of checks to drift.
+Skips ``pip install`` steps when all required CI tools and Python modules are
+already available on PATH/host (avoiding PEP 668 externally-managed errors) and
+reports every failing step rather than aborting on the first failure.
 
-    python3 -m venv .venv
-    .venv/bin/pip install pytest pyyaml
-    .venv/bin/python scripts/run-ci-locally.py
-
-Exit 0 = every step passed, 1 = a step failed (its output is printed).
+Exit 0 = every step passed, 1 = one or more steps failed.
 """
+
 from __future__ import annotations
 
+import importlib.util
+import json
 import os
 import pathlib
+import shutil
 import subprocess
 import sys
+from typing import Any
 
 REPO = pathlib.Path(__file__).resolve().parent.parent  # scripts/ -> repo root
 WORKFLOW = REPO / ".github/workflows/skill-ci.yml"
+LOCAL_CLI_TOOLS = (
+    "pytest",
+    "ruff",
+    "mypy",
+    "shellcheck",
+    "yamllint",
+    "check-jsonschema",
+)
+PYTHON_MODULES = ("yaml", "jsonschema")
+
+
+def _pytest_python() -> pathlib.Path | None:
+    """Return the Python interpreter colocated with the pytest CLI, if any."""
+    pytest_bin = shutil.which("pytest")
+    if pytest_bin is None:
+        return None
+    probe_dir = pathlib.Path(pytest_bin).resolve().parent
+    for candidate in (probe_dir / "python3", probe_dir / "python"):
+        if candidate.exists():
+            return candidate
+    return None
+
+
+def _tool_environment_ready() -> bool:
+    """Return True when required CLI tools and runtime modules exist locally."""
+    if not all(shutil.which(cmd) for cmd in LOCAL_CLI_TOOLS):
+        return False
+    if all(importlib.util.find_spec(mod) is not None for mod in PYTHON_MODULES):
+        return True
+    pytest_py = _pytest_python()
+    if pytest_py is None:
+        return False
+    check = subprocess.run(
+        [str(pytest_py), "-c", "import yaml, jsonschema"],
+        capture_output=True,
+        text=True,
+    )
+    return check.returncode == 0
+
+
+def _load_yaml(text: str) -> dict[str, Any]:
+    """Load workflow YAML via active Python or the pytest interpreter."""
+    try:
+        import yaml  # type: ignore[import-untyped]
+
+        loaded: dict[str, Any] = yaml.safe_load(text)
+        return loaded
+    except ImportError:
+        pytest_py = _pytest_python()
+        if pytest_py is not None:
+            script = (
+                "import json, sys, yaml; "
+                "print(json.dumps(yaml.safe_load(sys.stdin.read())))"
+            )
+            out = subprocess.run(
+                [str(pytest_py), "-c", script],
+                input=text,
+                capture_output=True,
+                text=True,
+            )
+            if out.returncode == 0:
+                parsed: dict[str, Any] = json.loads(out.stdout)
+                return parsed
+        raise
+
+
+def _run_step(index: int, step: dict[str, Any], tools_ready: bool) -> bool:
+    """Execute one workflow step; return True on pass or intentional skip."""
+    name = str(step.get("name") or step.get("uses", "?"))
+    if "run" not in step:
+        print(f"  [skip] {index:2}. {name}  (uses: {step.get('uses', '')})")
+        return True
+
+    run_script = str(step["run"])
+    if "pip install" in run_script and tools_ready:
+        print(f"  [skip] {index:2}. {name}  (tools ready on PATH; skipped pip install)")
+        return True
+
+    proc = subprocess.run(
+        ["bash", "-eo", "pipefail", "-c", run_script],
+        cwd=REPO,
+        env=os.environ.copy(),
+        capture_output=True,
+        text=True,
+    )
+    tag = "PASS" if proc.returncode == 0 else "FAIL"
+    print(f"  [{tag}] {index:2}. {name}")
+
+    lines = [ln for ln in proc.stdout.strip().splitlines() if ln.strip()]
+    for ln in lines[-2:]:
+        print(f"          {ln}")
+
+    if proc.returncode != 0:
+        for label, blob in (("stdout", proc.stdout), ("stderr", proc.stderr)):
+            tail = blob.strip().splitlines()[-12:]
+            if tail:
+                print(f"          --- {label} ---")
+                for ln in tail:
+                    print(f"          {ln}")
+        return False
+    return True
 
 
 def main() -> int:
-    try:
-        import yaml
-    except ImportError:
-        print("pyyaml missing — run: pip install pytest pyyaml", file=sys.stderr)
-        return 1
-
+    """Run every validate step from .github/workflows/skill-ci.yml."""
     if not WORKFLOW.is_file():
         print(f"workflow not found: {WORKFLOW}", file=sys.stderr)
         return 1
 
-    wf = yaml.safe_load(WORKFLOW.read_text())
-    steps = wf["jobs"]["validate"]["steps"]
+    try:
+        wf = _load_yaml(WORKFLOW.read_text(encoding="utf-8"))
+    except ImportError:
+        print("pyyaml missing — activate a venv with pyyaml", file=sys.stderr)
+        return 1
+
+    steps: list[dict[str, Any]] = wf["jobs"]["validate"]["steps"]
+    tools_ready = _tool_environment_ready()
 
     print(f"workflow : {WORKFLOW.relative_to(REPO)}")
     print(f"python   : {sys.executable}")
     print(f"job      : validate ({len(steps)} steps)\n")
 
-    failed = 0
-    for i, step in enumerate(steps, 1):
-        name = step.get("name") or step.get("uses", "?")
-        if "run" not in step:
-            print(f"  [skip] {i:2}. {name}  (uses: {step.get('uses', '')})")
-            continue
-
-        proc = subprocess.run(
-            ["bash", "-eo", "pipefail", "-c", step["run"]],
-            cwd=REPO,
-            env=os.environ.copy(),
-            capture_output=True,
-            text=True,
-        )
-        tag = "PASS" if proc.returncode == 0 else "FAIL"
-        print(f"  [{tag}] {i:2}. {name}")
-
-        lines = [ln for ln in proc.stdout.strip().splitlines() if ln.strip()]
-        for ln in lines[-2:]:
-            print(f"          {ln}")
-
-        if proc.returncode != 0:
-            failed += 1
-            for label, blob in (("stdout", proc.stdout), ("stderr", proc.stderr)):
-                tail = blob.strip().splitlines()[-12:]
-                if tail:
-                    print(f"          --- {label} ---")
-                    for ln in tail:
-                        print(f"          {ln}")
-            break
+    failed = sum(
+        0 if _run_step(i, step, tools_ready) else 1 for i, step in enumerate(steps, 1)
+    )
 
     print()
     if failed:
-        print("CI would FAIL — fix the step above before pushing.")
+        print(f"CI would FAIL — {failed} step(s) failed.")
         return 1
     print("CI would PASS — all validate steps succeeded locally.")
     return 0

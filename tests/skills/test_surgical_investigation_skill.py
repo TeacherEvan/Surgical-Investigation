@@ -8,16 +8,19 @@ Run:  python -m pytest tests/ -v
        or:  python tests/skills/test_surgical_investigation_skill.py -v
 """
 
+import json
 import pathlib
 import re
-import sys
 import unittest
-from unittest.mock import patch
-from io import StringIO
 
-SKILL_PATH = pathlib.Path(__file__).resolve().parent.parent.parent / "SKILL.md"
-TEMPLATES_DIR = pathlib.Path(__file__).resolve().parent.parent.parent / "templates"
-REFERENCES_DIR = pathlib.Path(__file__).resolve().parent.parent.parent / "references"
+import jsonschema
+
+REPO_ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
+SKILL_PATH = REPO_ROOT / "SKILL.md"
+AGENTS_MD_PATH = REPO_ROOT / "AGENTS.md"
+TEMPLATES_DIR = REPO_ROOT / "templates"
+REFERENCES_DIR = REPO_ROOT / "references"
+DOCS_DIR = REPO_ROOT / "docs"
 HTML_TEMPLATE_PATH = TEMPLATES_DIR / "report.html"
 JSON_TEMPLATE_PATH = TEMPLATES_DIR / "report.json"
 MD_TEMPLATE_PATH = TEMPLATES_DIR / "report.md"
@@ -26,7 +29,7 @@ TEMPLATE_PATH = HTML_TEMPLATE_PATH
 
 
 def _parse_frontmatter(content):
-    """Parse YAML frontmatter with pyyaml if available, falling back to minimal regex parser."""
+    """Parse YAML frontmatter with pyyaml, falling back to regex."""
     assert content.startswith("---"), "SKILL.md must start with ---"
     m = re.search(r"\n---\s*\n", content[3:])
     assert m, "Frontmatter must close with ---"
@@ -34,6 +37,7 @@ def _parse_frontmatter(content):
     body = content[m.start() + 3 :]
     try:
         import yaml
+
         fm = yaml.safe_load(raw_fm)
     except ImportError:
         fm = {}
@@ -46,16 +50,22 @@ def _parse_frontmatter(content):
                 key = key.strip()
                 val = val.strip().strip('"').strip("'")
                 if val.startswith("[") and val.endswith("]"):
-                    items = [x.strip().strip('"').strip("'") for x in val[1:-1].split(",") if x.strip()]
+                    items = [
+                        x.strip().strip('"').strip("'")
+                        for x in val[1:-1].split(",")
+                        if x.strip()
+                    ]
                     fm[key] = items
                 elif val:
                     fm[key] = val
         tags_match = re.search(r"tags:\s*\[(.*?)\]", raw_fm)
         skills_match = re.search(r"related_skills:\s*\[(.*?)\]", raw_fm)
+        tags_raw = tags_match.group(1).split(",") if tags_match else []
+        skills_raw = skills_match.group(1).split(",") if skills_match else []
         fm["metadata"] = {
             "hermes": {
-                "tags": [t.strip() for t in tags_match.group(1).split(",") if t.strip()] if tags_match else [],
-                "related_skills": [s.strip() for s in skills_match.group(1).split(",") if s.strip()] if skills_match else []
+                "tags": [t.strip() for t in tags_raw if t.strip()],
+                "related_skills": [s.strip() for s in skills_raw if s.strip()],
             }
         }
     return fm, body
@@ -78,7 +88,8 @@ class TestFrontmatter(unittest.TestCase):
     def test_name_format(self):
         name = self.fm["name"]
         self.assertIsInstance(name, str)
-        self.assertTrue(re.match(r"^[a-z0-9-]+$", name), f"name must be lowercase-hyphenated: {name!r}")
+        msg = f"name must be lowercase-hyphenated: {name!r}"
+        self.assertTrue(re.match(r"^[a-z0-9-]+$", name), msg)
         self.assertLessEqual(len(name), 64, f"name too long: {len(name)} > 64")
 
     def test_name_is_surgical_investigation(self):
@@ -89,14 +100,17 @@ class TestFrontmatter(unittest.TestCase):
 
     def test_description_length(self):
         desc = self.fm["description"]
-        self.assertLessEqual(len(desc), 60, f"description too long: {len(desc)} > 60 chars")
+        msg = f"description too long: {len(desc)} > 60 chars"
+        self.assertLessEqual(len(desc), 60, msg)
 
     def test_description_starts_with_use_when(self):
         desc = self.fm["description"]
-        self.assertTrue(desc.startswith("Use when"), "description must start with 'Use when...'")
+        msg = "description must start with 'Use when...'"
+        self.assertTrue(desc.startswith("Use when"), msg)
 
     def test_description_ends_with_period(self):
-        self.assertTrue(self.fm["description"].endswith("."), "description must end with a period")
+        msg = "description must end with a period"
+        self.assertTrue(self.fm["description"].endswith("."), msg)
 
     def test_description_no_marketing_words(self):
         desc = self.fm["description"].lower()
@@ -110,13 +124,15 @@ class TestFrontmatter(unittest.TestCase):
     def test_version_semver(self):
         ver = self.fm["version"]
         self.assertIsInstance(ver, str)
-        self.assertTrue(re.match(r"^\d+\.\d+\.\d+$", ver), f"version not semver: {ver!r}")
+        msg = f"version not semver: {ver!r}"
+        self.assertTrue(re.match(r"^\d+\.\d+\.\d+$", ver), msg)
 
     def test_author_present(self):
         self.assertIn("author", self.fm, "Missing 'author' field")
 
     def test_author_credits_human(self):
         author = self.fm["author"]
+        self.assertIn("TeacherEvan", author, "author must credit TeacherEvan")
         self.assertIn("Fenrie", author, "author must credit Fenrie (the human)")
 
     def test_license_present(self):
@@ -134,14 +150,21 @@ class TestFrontmatter(unittest.TestCase):
         self.assertIn("tags", hermes, "metadata.hermes.tags is required")
         self.assertIsInstance(hermes["tags"], list)
         self.assertTrue(len(hermes["tags"]) > 0, "tags must not be empty")
-        # Check for investigation-related tag (either exact or as keyword)
+        cat_msg = "metadata.hermes.category must be software-development"
+        self.assertEqual(hermes.get("category"), "software-development", cat_msg)
         tags_lower = [t.lower() for t in hermes["tags"]]
-        self.assertTrue(any(t in tags_lower for t in ["surgical-investigation", "investigation"]),
-                        f"tags must include investigation-related tag, got: {hermes['tags']}")
+        wanted = ("surgical-investigation", "investigation")
+        tag_msg = f"tags missing investigation tag: {hermes['tags']}"
+        self.assertTrue(any(t in tags_lower for t in wanted), tag_msg)
 
     def test_skill_size(self):
-        size = len(self.content)
-        self.assertLessEqual(size, 100_000, f"skill too large: {size} > 100000 chars")
+        line_count = len(self.content.splitlines())
+        byte_size = len(self.content.encode("utf-8"))
+        self.assertLessEqual(line_count, 300, f"SKILL.md too long: {line_count}")
+        self.assertLessEqual(byte_size, 20 * 1024, f"SKILL.md too large: {byte_size}")
+
+    def test_agents_md_present(self):
+        self.assertTrue(AGENTS_MD_PATH.is_file(), "Root AGENTS.md is required")
 
 
 class TestBodyStructure(unittest.TestCase):
@@ -168,81 +191,99 @@ class TestBodyStructure(unittest.TestCase):
         self.assertIn("License", self.body, "Missing License section")
 
     def test_scope_definition_section(self):
-        self.assertIn("Scope Definition", self.body, "Missing Scope Definition section")
+        msg = "Missing Scope Definition section"
+        self.assertIn("Scope Definition", self.body, msg)
 
     def test_mission_verification_section(self):
-        self.assertIn("Mission Verification", self.body, "Missing Mission Verification section")
+        msg = "Missing Mission Verification section"
+        self.assertIn("Mission Verification", self.body, msg)
 
     def test_dependency_audit_section(self):
-        self.assertIn("Dependency Audit", self.body, "Missing Dependency Audit section")
+        msg = "Missing Dependency Audit section"
+        self.assertIn("Dependency Audit", self.body, msg)
 
     def test_best_practices_section(self):
-        self.assertIn("Best Practices", self.body, "Missing Engineering Best Practices section")
+        msg = "Missing Engineering Best Practices section"
+        self.assertIn("Best Practices", self.body, msg)
 
     def test_optimality_section(self):
-        self.assertIn("Optimality", self.body, "Missing Implementation Optimality section")
+        msg = "Missing Implementation Optimality section"
+        self.assertIn("Optimality", self.body, msg)
 
     def test_agent_files_audit_section(self):
-        self.assertIn("Agent Files", self.body, "Missing Agent Files and Documentation Audit section")
+        msg = "Missing Agent Files and Documentation Audit section"
+        self.assertIn("Agent Files", self.body, msg)
 
     def test_external_sources_section(self):
-        self.assertIn("External Source", self.body, "Missing External Source Investigation section")
+        msg = "Missing External Source Investigation section"
+        self.assertIn("External Source", self.body, msg)
 
     def test_mermaid_content(self):
         self.assertIn("Mermaid", self.body, "Missing Mermaid diagram guidance")
 
     def test_investigator_mode_section(self):
-        self.assertIn("Investigator Mode", self.body, "Missing Investigator Mode section")
+        msg = "Missing Investigator Mode section"
+        self.assertIn("Investigator Mode", self.body, msg)
 
     def test_project_manager_mode_section(self):
-        self.assertIn("Project-Manager Mode", self.body, "Missing Project-Manager Mode section")
+        msg = "Missing Project-Manager Mode section"
+        self.assertIn("Project-Manager Mode", self.body, msg)
 
     def test_yolo_mode_mentioned(self):
-        self.assertTrue("YOLO" in self.body or "YOLO mode" in self.body, "Must mention YOLO mode")
+        has_yolo = "YOLO" in self.body or "YOLO mode" in self.body
+        self.assertTrue(has_yolo, "Must mention YOLO mode")
 
     def test_recording_findings_section(self):
-        self.assertIn("Recording Findings", self.body, "Missing Recording Findings section")
+        msg = "Missing Recording Findings section"
+        self.assertIn("Recording Findings", self.body, msg)
 
     def test_subagent_guidance(self):
-        has_subagent = ("Use subagents" in self.body or
-                        "dispatch subagents" in self.body or
-                        "parallel subagents" in self.body)
+        has_subagent = (
+            "Use subagents" in self.body
+            or "dispatch subagents" in self.body
+            or "parallel subagents" in self.body
+        )
         self.assertTrue(has_subagent, "Missing subagent usage guidance")
 
     def test_edge_cases_section(self):
         self.assertIn("Edge Cases", self.body, "Missing Edge Cases section")
 
     def test_completion_phrase(self):
-        self.assertIn("This was the best I can do!", self.body,
-                      "Must include the exact completion phrase for Project-Manager mode")
+        msg = "Must include exact completion phrase for Project-Manager mode"
+        self.assertIn("This was the best I can do!", self.body, msg)
 
     def test_recommendation_guidance(self):
-        # Skill must guide the agent to recommend features the PROJECT should add
-        has_feature_recs = ("features the project should add" in self.body or
-                            "Request Features" in self.body or
-                            "interactive features" in self.body.lower() or
-                            "feature recommendations" in self.body.lower())
-        self.assertTrue(has_feature_recs, "Must include feature recommendation guidance")
+        lower = self.body.lower()
+        has_feature_recs = (
+            "features the project should add" in self.body
+            or "Request Features" in self.body
+            or "interactive features" in lower
+            or "feature recommendations" in lower
+        )
+        self.assertTrue(
+            has_feature_recs, "Must include feature recommendation guidance"
+        )
 
     def test_no_machine_local_paths(self):
         local = re.findall(r"/home/leandi-duplessis/", self.body)
         self.assertEqual(len(local), 0, f"Body contains machine-local paths: {local}")
 
     def test_stand_first_instruction(self):
-        # Skill must instruct agent to prompt/mode-select before acting
-        has_stand_first = ("Prompt First" in self.body or
-                           "stand first" in self.body.lower() or
-                           ("mode selection" in self.body.lower() and "first" in self.body.lower()))
-        self.assertTrue(has_stand_first,
-                        "Must instruct agent to prompt before acting (mode selection first)")
+        lower = self.body.lower()
+        has_prompt = "Prompt First" in self.body or "stand first" in lower
+        has_mode = "mode selection" in lower and "first" in lower
+        msg = "Must prompt before acting (mode selection first)"
+        self.assertTrue(has_prompt or has_mode, msg)
 
     def test_clarification_triggers(self):
-        # Skill must include clarification triggers for unclear scope
-        has_triggers = ("Stop and ask" in self.body or
-                        "STOP and ask" in self.body or
-                        "ask if" in self.body.lower())
-        self.assertTrue(has_triggers,
-                        "Must include clarification triggers for unclear scope")
+        lower = self.body.lower()
+        has_triggers = (
+            "Stop and ask" in self.body
+            or "STOP and ask" in self.body
+            or "ask if" in lower
+        )
+        msg = "Must include clarification triggers for unclear scope"
+        self.assertTrue(has_triggers, msg)
 
 
 class TestQuickReference(unittest.TestCase):
@@ -256,10 +297,10 @@ class TestQuickReference(unittest.TestCase):
         cls.body = content[m.start() + 3 :]
 
     def test_quick_reference_table_present(self):
-        self.assertIn("| Step | Action |", self.body, "Missing Quick Reference table header")
+        msg = "Missing Quick Reference table header"
+        self.assertIn("| Step | Action |", self.body, msg)
 
     def test_quick_reference_has_steps(self):
-        # Should reference at least the key steps
         self.assertIn("Mode Selection", self.body)
         self.assertIn("Scope Definition", self.body)
 
@@ -269,8 +310,7 @@ class TestTemplateFile(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        if not TEMPLATE_PATH.exists():
-            raise unittest.SkipTest(f"Template not found at {TEMPLATE_PATH}")
+        assert TEMPLATE_PATH.is_file(), f"Template missing: {TEMPLATE_PATH}"
         cls.content = TEMPLATE_PATH.read_text(encoding="utf-8")
 
     def test_template_exists(self):
@@ -280,41 +320,46 @@ class TestTemplateFile(unittest.TestCase):
         self.assertIn("<!DOCTYPE html>", self.content, "Must be valid HTML5")
 
     def test_template_has_mermaid_script(self):
-        self.assertIn("mermaid", self.content.lower(),
-                      "Template must include Mermaid JS integration")
+        msg = "Template must include Mermaid JS integration"
+        self.assertIn("mermaid", self.content.lower(), msg)
 
     def test_template_has_placeholder_project_name(self):
-        self.assertIn("[PROJECT NAME]", self.content,
-                      "Template must use [PROJECT NAME] placeholder")
+        msg = "Template must use [PROJECT NAME] placeholder"
+        self.assertIn("[PROJECT NAME]", self.content, msg)
 
     def test_template_has_placeholder_date(self):
-        self.assertIn("[DATE]", self.content,
-                      "Template must use [DATE] placeholder")
+        self.assertIn("[DATE]", self.content, "Template must use [DATE] placeholder")
 
     def test_template_has_implement_button(self):
-        self.assertIn("IMPLEMENT FINDINGS/RECOMMENDATIONS", self.content,
-                      "Template must have the IMPLEMENT button")
+        msg = "Template must have the IMPLEMENT button"
+        self.assertIn("IMPLEMENT FINDINGS/RECOMMENDATIONS", self.content, msg)
 
     def test_template_has_followup_button(self):
-        self.assertTrue("follow-up" in self.content.lower() or "followup" in self.content.lower(),
-                        "Template must have a follow-up request mechanism")
+        lower = self.content.lower()
+        has_followup = "follow-up" in lower or "followup" in lower
+        msg = "Template must have a follow-up request mechanism"
+        self.assertTrue(has_followup, msg)
 
     def test_template_dark_theme(self):
-        # Check for dark theme CSS variables
         css = self.content.lower()
         has_dark = any(kw in css for kw in ["#0d1117", "dark", "var(--bg)"])
         self.assertTrue(has_dark, "Template should have dark theme styling")
 
     def test_template_has_modal(self):
-        self.assertIn("modal", self.content.lower(),
-                      "Template should include a modal for follow-up requests")
+        msg = "Template should include a modal for follow-up requests"
+        self.assertIn("modal", self.content.lower(), msg)
 
     def test_all_templates_exist(self):
-        for path in [HTML_TEMPLATE_PATH, JSON_TEMPLATE_PATH, MD_TEMPLATE_PATH, SARIF_TEMPLATE_PATH]:
+        paths = [
+            HTML_TEMPLATE_PATH,
+            JSON_TEMPLATE_PATH,
+            MD_TEMPLATE_PATH,
+            SARIF_TEMPLATE_PATH,
+        ]
+        for path in paths:
             self.assertTrue(path.exists(), f"Missing template: {path.name}")
 
     def test_json_template_valid_json(self):
-        import json
         data = json.loads(JSON_TEMPLATE_PATH.read_text(encoding="utf-8"))
         self.assertIn("project", data)
         self.assertIn("mission", data)
@@ -343,7 +388,6 @@ class TestTemplateFile(unittest.TestCase):
         self.assertLessEqual(size, 50_000, f"Markdown template too large: {size}")
 
     def test_sarif_template_valid_json(self):
-        import json
         sarif = json.loads(SARIF_TEMPLATE_PATH.read_text(encoding="utf-8"))
         self.assertEqual(sarif.get("version"), "2.1.0")
         self.assertTrue(len(sarif.get("runs", [])) > 0)
@@ -359,18 +403,14 @@ class TestTemplateFile(unittest.TestCase):
 
 
 class TestRelatedSkills(unittest.TestCase):
-    """related_skills must be portable: bare names that load in every install.
-
-    This skill is mirrored into Hermes, OpenCode, Antigravity and Cursor. A
-    plugin-qualified entry (`superpowers:executing-plans`) resolves in Hermes and
-    fails everywhere else, so the invariant is structural rather than a name list.
-    """
+    """related_skills must be portable bare names across all installs."""
 
     @classmethod
     def setUpClass(cls):
         cls.content = SKILL_PATH.read_text(encoding="utf-8")
         cls.fm, cls.body = _parse_frontmatter(cls.content)
-        cls.related = cls.fm.get("metadata", {}).get("hermes", {}).get("related_skills", [])
+        hermes = cls.fm.get("metadata", {}).get("hermes", {})
+        cls.related = hermes.get("related_skills", [])
 
     def test_related_skills_is_a_non_empty_list(self):
         self.assertIsInstance(self.related, list)
@@ -378,17 +418,17 @@ class TestRelatedSkills(unittest.TestCase):
 
     def test_no_plugin_qualified_names(self):
         for name in self.related:
-            self.assertNotIn(":", name,
-                             f"plugin-qualified name is not portable: {name!r}")
+            msg = f"plugin-qualified name is not portable: {name!r}"
+            self.assertNotIn(":", name, msg)
 
     def test_names_are_lowercase_hyphenated(self):
         for name in self.related:
-            self.assertRegex(name, r"^[a-z0-9-]+$",
-                             f"not a portable skill id: {name!r}")
+            msg = f"not a portable skill id: {name!r}"
+            self.assertRegex(name, r"^[a-z0-9-]+$", msg)
 
     def test_includes_the_family_predecessor(self):
-        self.assertIn("surgical-implementation", self.related,
-                      "Investigation feeds surgical-implementation; the link must exist")
+        msg = "Investigation feeds surgical-implementation; link must exist"
+        self.assertIn("surgical-implementation", self.related, msg)
 
 
 class TestIntegration(unittest.TestCase):
@@ -401,35 +441,42 @@ class TestIntegration(unittest.TestCase):
 
     def test_investigator_builds_report(self):
         """Documented behavior: Investigator mode generates HTML report."""
-        self.assertTrue(
-            ("HTML report" in self.body and "Investigator" in self.body) or
-            ("report" in self.body.lower() and "Investigator" in self.body),
-            "Investigator mode must document HTML report generation"
-        )
+        has_html = "HTML report" in self.body and "Investigator" in self.body
+        has_report = "report" in self.body.lower() and "Investigator" in self.body
+        msg = "Investigator mode must document HTML report generation"
+        self.assertTrue(has_html or has_report, msg)
 
     def test_project_manager_does_not_generate_report(self):
         """Project-Manager mode must explicitly NOT generate a report."""
         pm_section = self.body.split("Project-Manager Mode")
         self.assertTrue(len(pm_section) > 1, "Must have a Project-Manager Mode section")
-        pm_body = pm_section[1].split("---")[0] if "---" in pm_section[1] else pm_section[1]
-        # Should mention skipping the report
-        self.assertTrue(
-            "NO report" in pm_body or "skip" in pm_body.lower() or "not generate" in pm_body.lower(),
-            "Project-Manager mode must state it skips the HTML report"
+        raw_pm = pm_section[1]
+        pm_body = raw_pm.split("---")[0] if "---" in raw_pm else raw_pm
+        pm_lower = pm_body.lower()
+        skips = (
+            "NO report" in pm_body or "skip" in pm_lower or "not generate" in pm_lower
         )
+        msg = "Project-Manager mode must state it skips the HTML report"
+        self.assertTrue(skips, msg)
 
     def test_both_modes_share_investigation(self):
         """Both modes must share the same 7-step investigation flow."""
-        steps_mentioned = sum(1 for s in [
-            "Scope Definition", "Mission Verification", "Dependency Audit",
-            "Best Practices", "Optimality", "Agent Files", "External Source"
-        ] if s in self.body)
-        self.assertGreaterEqual(steps_mentioned, 5,
-                                f"Both modes share investigation: only {steps_mentioned}/7 steps found")
+        steps = [
+            "Scope Definition",
+            "Mission Verification",
+            "Dependency Audit",
+            "Best Practices",
+            "Optimality",
+            "Agent Files",
+            "External Source",
+        ]
+        steps_mentioned = sum(1 for s in steps if s in self.body)
+        msg = f"Shared investigation: only {steps_mentioned}/7 steps found"
+        self.assertGreaterEqual(steps_mentioned, 5, msg)
 
 
 class TestNewFeatures(unittest.TestCase):
-    """Tests for v1.1.0/v1.2.0 features: strategy system, budgets, cache, refinement, formats, composition."""
+    """Tests for strategy system, cache, refinement, formats, composition."""
 
     @classmethod
     def setUpClass(cls):
@@ -438,104 +485,123 @@ class TestNewFeatures(unittest.TestCase):
 
     def test_version_is_1_1_0_or_later(self):
         ver = self.fm.get("version", "")
-        # Should be at least 1.1.0 (or higher minor)
         match = re.match(r"^(\d+)\.(\d+)\.\d+$", str(ver))
         self.assertIsNotNone(match, f"version not semver: {ver}")
+        assert match is not None
         major, minor = int(match.group(1)), int(match.group(2))
-        self.assertGreaterEqual(minor, 1, f"Expected version >= 1.1.0, got {ver}")
+        msg = f"Expected version >= 1.5.0, got {ver}"
+        self.assertGreaterEqual((major, minor), (1, 5), msg)
+        # Verify tuple comparison accepts future major bumps like 2.0.0.
+        self.assertGreaterEqual((2, 0), (1, 5))
 
     def test_search_strategy_selection_step(self):
-        # Step 0.5: Search Strategy Selection must exist
-        self.assertIn("Step 0.5", self.body, "Missing Step 0.5 (Search Strategy Selection)")
+        msg = "Missing Step 0.5 (Search Strategy Selection)"
+        self.assertIn("Step 0.5", self.body, msg)
         self.assertIn("Search Strategy", self.body, "Missing Search Strategy section")
 
     def test_eight_strategies_documented(self):
-        # All 8 strategies should be mentioned
         strategies = [
-            "codebase-first", "targeted-docs", "error-driven",
-            "rule-id-driven", "cve-driven", "pattern-driven",
-            "community-pulse", "full-sweep"
+            "codebase-first",
+            "targeted-docs",
+            "error-driven",
+            "rule-id-driven",
+            "cve-driven",
+            "pattern-driven",
+            "community-pulse",
+            "full-sweep",
         ]
         for strategy in strategies:
-            self.assertIn(strategy, self.body,
-                          f"Strategy '{strategy}' not documented")
+            self.assertIn(strategy, self.body, f"Strategy '{strategy}' not documented")
 
     def test_strategy_budget_documented(self):
-        # Budget references should exist
-        has_budget = ("budget" in self.body.lower() or
-                      "Budget" in self.body or
-                      "subagent" in self.body.lower())
+        lower = self.body.lower()
+        has_budget = "budget" in lower or "subagent" in lower
         self.assertTrue(has_budget, "Search budget/reference missing")
 
     def test_search_budgets_table(self):
-        # Budget table with subagents/sources/time should exist
         body_lower = self.body.lower()
         has_subagent_budget = "subagent" in body_lower or "budget" in body_lower
-        self.assertTrue(has_subagent_budget,
-                        "Search budget table/reference missing")
+        self.assertTrue(has_subagent_budget, "Search budget table/reference missing")
 
     def test_incremental_cache_reference(self):
-        # Step 0.7: Cache system
         self.assertIn("Step 0.7", self.body, "Missing Step 0.7 (Incremental Cache)")
         self.assertIn("cache", self.body.lower(), "Cache system not mentioned")
 
     def test_quick_search_mode(self):
-        # Quick Search Mode (lightweight path)
-        self.assertIn("Quick Search", self.body,
-                      "Quick Search Mode not documented")
+        self.assertIn("Quick Search", self.body, "Quick Search Mode not documented")
 
     def test_interactive_refinement(self):
-        # Interactive refinement options
-        refinement_mentioned = ("Interactive Refinement" in self.body or
-                                "refinement" in self.body.lower())
-        self.assertTrue(refinement_mentioned,
-                        "Interactive Refinement section not documented")
+        has_header = "Interactive Refinement" in self.body
+        has_word = "refinement" in self.body.lower()
+        msg = "Interactive Refinement section not documented"
+        self.assertTrue(has_header or has_word, msg)
 
     def test_output_formats_step_7_5(self):
-        # Step 7.5: Multiple output formats
-        step_75_found = ("Step 7.5" in self.body or "Output Formats" in self.body)
-        self.assertTrue(step_75_found,
-                      "Step 7.5 / Output Formats section missing")
-        # Check for multiple format names
+        step_75_found = "Step 7.5" in self.body or "Output Formats" in self.body
+        self.assertTrue(step_75_found, "Step 7.5 / Output Formats section missing")
         formats = ["JSON", "Markdown", "SARIF"]
         found_formats = [f for f in formats if f in self.body]
-        self.assertGreaterEqual(len(found_formats), 2,
-                                f"Expected at least 2 of {formats} in body, found: {found_formats}")
+        msg = f"Expected >= 2 of {formats} in body, found: {found_formats}"
+        self.assertGreaterEqual(len(found_formats), 2, msg)
 
     def test_sarif_mentioned(self):
-        # SARIF format specifically
         self.assertIn("SARIF", self.body, "SARIF output format not mentioned")
 
     def test_skill_composition_reference(self):
-        # Composition principle: surgical-investigation as orchestrator
-        has_composition = ("orchestrator" in self.body.lower() or
-                           "orchestrat" in self.body.lower() or
-                           "composition" in self.body.lower() or
-                           "delegate" in self.body.lower())
-        self.assertTrue(has_composition,
-                        "Skill composition / orchestrator principle not mentioned")
+        lower = self.body.lower()
+        has_composition = (
+            "orchestrator" in lower
+            or "orchestrat" in lower
+            or "composition" in lower
+            or "delegate" in lower
+        )
+        msg = "Skill composition / orchestrator principle not mentioned"
+        self.assertTrue(has_composition, msg)
 
     def test_agent_surgery_family_skills(self):
-        # AgentSurgery family skills referenced
         family_skills = [
-            "surgical-orchestration", "surgical-implementation",
-            "surgical-hermesdothealth"
+            "surgical-orchestration",
+            "surgical-implementation",
+            "surgical-hermesdothealth",
         ]
         found = [s for s in family_skills if s in self.body]
-        self.assertGreaterEqual(len(found), 1,
-                                f"AgentSurgery family skills not referenced (expected at least 1 of {family_skills})")
+        msg = f"Expected >= 1 of {family_skills} referenced in body"
+        self.assertGreaterEqual(len(found), 1, msg)
 
     def test_source_credibility_tiers(self):
-        # Source credibility scoring system
-        has_credibility = ("credibility" in self.body.lower() or
-                            "tier" in self.body.lower() or
-                            "weight" in self.body.lower())
-        self.assertTrue(has_credibility,
-                        "Source credibility / tier scoring not mentioned")
+        lower = self.body.lower()
+        has_credibility = "credibility" in lower or "tier" in lower or "weight" in lower
+        msg = "Source credibility / tier scoring not mentioned"
+        self.assertTrue(has_credibility, msg)
+
+    def test_plan_first_step_8c_and_pitfalls(self):
+        body_lower = self.body.lower()
+        markers = (
+            "plan-first",
+            "step 8c",
+            "proportionality",
+            "identity check",
+            "dual-agent",
+            "investigation pitfalls",
+        )
+        for marker in markers:
+            self.assertIn(marker, body_lower, f"Missing Nov-5/v1.5 marker: {marker}")
+
+    def test_portable_related_skills_and_refs_budget(self):
+        hermes = self.fm.get("metadata", {}).get("hermes", {})
+        related = hermes.get("related_skills", [])
+        self.assertIsInstance(related, list)
+        self.assertGreaterEqual(len(related), 5)
+        for skill in related:
+            msg = f"Non-portable id: {skill!r}"
+            self.assertRegex(str(skill), r"^[a-z0-9-]+$", msg)
+        ref_scope = REFERENCES_DIR / "investigation-scope-and-subagents.md"
+        msg = "Missing references/investigation-scope-and-subagents.md"
+        self.assertTrue(ref_scope.is_file(), msg)
 
 
 class TestBestYouCanDoProtocol(unittest.TestCase):
-    """Validate 'Best You Can Do' escalation principles and reference integrity."""
+    """Validate 'Best You Can Do' escalation principles and ref integrity."""
 
     @classmethod
     def setUpClass(cls):
@@ -547,77 +613,179 @@ class TestBestYouCanDoProtocol(unittest.TestCase):
         self.assertIn("Escalation Protocol", self.body)
 
     def test_subagent_depth_pillar(self):
-        self.assertTrue("Subagent Depth" in self.body or "parallel retrievals" in self.body)
+        has_depth = "Subagent Depth" in self.body or "parallel retrievals" in self.body
+        self.assertTrue(has_depth)
 
     def test_multi_format_output_pillar(self):
-        self.assertTrue("Multi-Format Output" in self.body or "all 4 output formats" in self.body)
+        has_header = "Multi-Format Output" in self.body
+        has_phrase = "all 4 output formats" in self.body
+        self.assertTrue(has_header or has_phrase)
 
     def test_external_verification_pillar(self):
         self.assertTrue("External Verification" in self.body or "Tier 1" in self.body)
 
     def test_actionable_recommendations_pillar(self):
-        self.assertTrue("Concrete Endpoints" in self.body or "concrete endpoint" in self.body)
+        has_recs = "Concrete Endpoints" in self.body or "concrete endpoint" in self.body
+        self.assertTrue(has_recs)
 
     def test_all_reference_files_exist_on_disk(self):
         refs = re.findall(r"references/([a-z0-9-]+\.md)", self.body)
         self.assertTrue(len(refs) > 0, "No references found in SKILL.md")
         for ref in set(refs):
             ref_path = REFERENCES_DIR / ref
-            self.assertTrue(ref_path.exists(), f"Referenced file does not exist: references/{ref}")
+            msg = f"Missing referenced file: references/{ref}"
+            self.assertTrue(ref_path.exists(), msg)
 
     def test_no_stale_telegram_bot_auth_reference(self):
         self.assertNotIn("`references/telegram-bot-auth.md`", self.body)
 
 
 class TestReportSchemaContract(unittest.TestCase):
-    """The JSON report is a machine contract: structure is validated, not assumed."""
+    """JSON report machine contract: structure is validated, not assumed."""
 
     @classmethod
     def setUpClass(cls):
         cls.schema_path = TEMPLATES_DIR / "report.schema.json"
-        cls.example_path = (
-            pathlib.Path(__file__).resolve().parent.parent / "fixtures" / "report.example.json"
-        )
+        fixtures_dir = pathlib.Path(__file__).resolve().parent.parent / "fixtures"
+        cls.example_path = fixtures_dir / "report.example.json"
 
     def test_schema_file_exists(self):
-        self.assertTrue(self.schema_path.exists(), "templates/report.schema.json missing")
+        msg = "templates/report.schema.json missing"
+        self.assertTrue(self.schema_path.exists(), msg)
 
     def test_schema_is_json_schema_2020_12(self):
-        import json
-
         schema = json.loads(self.schema_path.read_text(encoding="utf-8"))
-        self.assertEqual(schema.get("$schema"), "https://json-schema.org/draft/2020-12/schema")
+        expected_schema = "https://json-schema.org/draft/2020-12/schema"
+        self.assertEqual(schema.get("$schema"), expected_schema)
         self.assertIn("required", schema)
 
-    def test_example_report_validates_against_schema(self):
-        import json
-
-        try:
-            import jsonschema
-        except ImportError:  # pragma: no cover - dependency-free fallback
-            raise unittest.SkipTest("jsonschema not installed")
-
+    def test_example_and_docs_reports_validate_against_schema(self):
         schema = json.loads(self.schema_path.read_text(encoding="utf-8"))
-        doc = json.loads(self.example_path.read_text(encoding="utf-8"))
         jsonschema.Draft202012Validator.check_schema(schema)
-        jsonschema.Draft202012Validator(schema).validate(doc)
+        validator = jsonschema.Draft202012Validator(schema)
+
+        paths = (self.example_path, DOCS_DIR / "surgical-investigation-report.json")
+        for path in paths:
+            self.assertTrue(path.is_file(), f"Missing JSON report: {path}")
+            doc = json.loads(path.read_text(encoding="utf-8"))
+            validator.validate(doc)
+
+    def test_schema_accepts_extended_fields_and_rejects_bad_agent_type(self):
+        schema = json.loads(self.schema_path.read_text(encoding="utf-8"))
+        validator = jsonschema.Draft202012Validator(schema)
+        valid_doc = json.loads(self.example_path.read_text(encoding="utf-8"))
+        a11y_item = {"status": "good", "finding": "WCAG OK", "source": "WCAG 2.2"}
+        otel_item = {"status": "warn", "finding": "Trace gap", "source": "OTel"}
+        valid_doc["practices"]["accessibility"] = [a11y_item]
+        valid_doc["practices"]["observability"] = [otel_item]
+        valid_doc["sbom"] = {"format": "CycloneDX", "componentCount": 12}
+        cvss_prefix = "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/"
+        cvss_vec = f"{cvss_prefix}VC:H/VI:N/VA:N/SC:N/SI:N/SA:N"
+        valid_doc["dependencies"].append(
+            {
+                "name": "demo",
+                "version": "1.0.0",
+                "latest": "1.0.1",
+                "status": "bad",
+                "tier": 1,
+                "cve": "CVE-2026-0001",
+                "cvss_v4_vector": cvss_vec,
+                "epss": 0.42,
+                "kev": True,
+                "reachable": True,
+            }
+        )
+        validator.validate(valid_doc)
+
+        bad_doc = json.loads(self.example_path.read_text(encoding="utf-8"))
+        bad_agent = {"file": "CLAUDE.md", "type": "nonexistent-type", "summary": "x"}
+        bad_doc["agentFiles"] = [bad_agent]
+        with self.assertRaises(jsonschema.ValidationError):
+            validator.validate(bad_doc)
+
+        bad_cvss = json.loads(self.example_path.read_text(encoding="utf-8"))
+        bad_cvss["dependencies"][0]["cvss_v4_vector"] = "CVSS:3.1/AV:N"
+        with self.assertRaises(jsonschema.ValidationError):
+            validator.validate(bad_cvss)
+
+    def test_sarif_report_uses_1_5_0_and_file_uris(self):
+        sarif_paths = (
+            SARIF_TEMPLATE_PATH,
+            DOCS_DIR / "surgical-investigation-report.sarif",
+        )
+        for sarif_path in sarif_paths:
+            sarif = json.loads(sarif_path.read_text(encoding="utf-8"))
+            self.assertEqual(sarif.get("version"), "2.1.0")
+            run = sarif["runs"][0]
+            self.assertEqual(run["tool"]["driver"]["version"], "1.5.0")
+            for result in run.get("results", []):
+                for loc in result.get("locations", []):
+                    uri = loc["physicalLocation"]["artifactLocation"]["uri"]
+                    self.assertFalse(uri.endswith("/"), f"Dir URI: {uri}")
 
     def test_template_carries_every_required_top_level_key(self):
-        import json
-
         schema = json.loads(self.schema_path.read_text(encoding="utf-8"))
         template = json.loads(JSON_TEMPLATE_PATH.read_text(encoding="utf-8"))
         for key in schema["required"]:
-            self.assertIn(key, template,
-                          f"templates/report.json is missing the schema-required key {key!r}")
+            self.assertIn(key, template, f"report.json missing key {key!r}")
 
     def test_example_cites_a_tier_for_every_external_finding(self):
-        import json
-
         doc = json.loads(self.example_path.read_text(encoding="utf-8"))
         for item in doc["externalResearch"]:
             self.assertIn("tier", item)
             self.assertIn(item["tier"], (1, 2, 3, 4, 5))
+
+
+class TestReportHtmlWCAGAndMermaid(unittest.TestCase):
+    """Verify Mermaid v11 + ELK, WCAG 2.2 accessibility, and diagram hygiene."""
+
+    def test_html_reports_have_mermaid_v11_elk_and_wcag_rules(self):
+        required_tokens = (
+            "mermaid@11",
+            "@mermaid-js/layout-elk",
+            "registerLayoutLoaders",
+            "layout: 'elk'",
+            "scroll-margin-top: 76px",
+            "min-width: 44px",
+            "min-height: 44px",
+            ":focus-visible",
+            'role="dialog"',
+            'aria-modal="true"',
+            'for="followup-input"',
+            "background-color: #0d419d",
+            "background-color: #b5b836",
+            ".badge-good",
+            ".badge-warn",
+            ".badge-bad",
+            "prefers-color-scheme: light",
+            "prefers-reduced-motion: reduce",
+            "prefers-contrast: more",
+            "forced-colors: active",
+            "-webkit-text-fill-color: currentColor",
+            "Accessibility (WCAG 2.2)",
+            "Observability",
+        )
+        docs_html = DOCS_DIR / "surgical-investigation-report.html"
+        for html_path in (HTML_TEMPLATE_PATH, docs_html):
+            self.assertTrue(html_path.is_file(), f"Missing HTML report: {html_path}")
+            html = html_path.read_text(encoding="utf-8")
+            for token in required_tokens:
+                self.assertIn(token, html, f"{html_path.name} missing: {token}")
+
+    def test_mermaid_sources_accessible_and_modern(self):
+        mmd_files = sorted(DOCS_DIR.glob("*.mmd"))
+        msg = "Expected at least 4 .mmd diagrams in docs/"
+        self.assertGreaterEqual(len(mmd_files), 4, msg)
+        for mmd_path in mmd_files:
+            content = mmd_path.read_text(encoding="utf-8")
+            self.assertIn("accTitle:", content, f"{mmd_path.name} missing accTitle:")
+            self.assertIn("accDescr:", content, f"{mmd_path.name} missing accDescr:")
+            self.assertNotIn("code-review-and-quality", content)
+            self.assertNotIn("Superpowers", content)
+        backend_path = DOCS_DIR / "backend-architecture.mmd"
+        backend_mmd = backend_path.read_text(encoding="utf-8")
+        is_arch_beta = backend_mmd.lstrip().startswith("architecture-beta")
+        self.assertTrue(is_arch_beta, "backend-architecture.mmd must be arch-beta")
 
 
 if __name__ == "__main__":

@@ -13,7 +13,7 @@ Used when generating SARIF output from surgical-investigation (Step 7.5, SARIF f
       "tool": {
         "driver": {
           "name": "Surgical-Investigation",
-          "version": "1.1.0",
+          "version": "1.5.0",
           "rules": [
             {
               "id": "DEPENDENCY-AUDIT",
@@ -43,6 +43,11 @@ Used when generating SARIF output from surgical-investigation (Step 7.5, SARIF f
           },
           "properties": {
             "priority": "high",
+            "cve": "CVE-2023-45857",
+            "cvss_v4_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:N/VA:N/SC:N/SI:N/SA:N",
+            "epss": 0.42,
+            "kev": false,
+            "reachable": true,
             "why": "Security vulnerability in dependency",
             "what": "Upgrade to v1.6.0",
             "effort": "15 minutes",
@@ -75,7 +80,7 @@ Used when generating SARIF output from surgical-investigation (Step 7.5, SARIF f
 ## Key Concepts
 
 - `tool.driver.name`: Skill name (`Surgical-Investigation`)
-- `tool.driver.version`: Skill version (`1.1.0`)
+- `tool.driver.version`: Skill version (`1.5.0`)
 - `tool.driver.rules`: Each investigation category = one rule
 - `results[].ruleId`: References a rule from `rules[]`
 - `results[].message.text`: Human-readable finding
@@ -114,4 +119,4 @@ SARIF `level` (optional) or custom property `priority`:
 - ❌ Missing `ruleId` — GitHub Code Scanning requires it
 - ❌ Missing `message.text` — SARIF viewers show nothing
 - ❌ Empty `rules[]` — Each `ruleId` in results must reference a defined rule
-- ❌ `artifactLocation.uri` missing — Code scanning cannot map to files
+- ❌ `artifactLocation.uri` missing or pointing to a directory (e.g., `templates/`) — Code scanning requires concrete file URIs

@@ -3,13 +3,33 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="dark light">
     <title>Surgical Investigation Report — Surgical-Investigation</title>
-    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
-    <script>
+    <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    import elkLayouts from 'https://cdn.jsdelivr.net/npm/@mermaid-js/layout-elk@0/dist/mermaid-layout-elk.esm.min.mjs';
+
+    mermaid.registerLayoutLoaders(elkLayouts);
+    const isLight = window.matchMedia('(prefers-color-scheme: light)').matches;
     mermaid.initialize({
-        startOnLoad: true,
-        theme: 'dark',
-        themeVariables: {
+        startOnLoad: false,
+        layout: 'elk',
+        theme: isLight ? 'default' : 'dark',
+        themeVariables: isLight ? {
+            primaryColor: '#0969da',
+            primaryTextColor: '#1f2328',
+            primaryBorderColor: '#d0d7de',
+            lineColor: '#57606a',
+            secondaryColor: '#ffffff',
+            tertiaryColor: '#f6f8fa',
+            background: '#ffffff',
+            cardBackground: '#ffffff',
+            mainBkg: '#ffffff',
+            nodeBorder: '#d0d7de',
+            clusterBkg: '#f6f8fa',
+            titleColor: '#1f2328',
+            edgeLabelBackground: '#ffffff'
+        } : {
             primaryColor: '#58a6ff',
             primaryTextColor: '#e6edf3',
             primaryBorderColor: '#30363d',
@@ -25,6 +45,16 @@
             edgeLabelBackground: '#161b22'
         }
     });
+    const renderDiagrams = () => {
+        if (document.querySelector('.mermaid')) {
+            void mermaid.run({ querySelector: '.mermaid' });
+        }
+    };
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', renderDiagrams, { once: true });
+    } else {
+        renderDiagrams();
+    }
     </script>
     <style>
         :root {
@@ -35,18 +65,59 @@
             --border: #30363d;
             --card: #161b22;
             --muted: #8b949e;
-            --good: #3fb950;
-            --warn: #d29922;
-            --bad: #f85149;
+            --good: #56d364;
+            --warn: #e3b341;
+            --bad: #ffa198;
             --wolf: #cBCC4F;
         }
         * { box-sizing: border-box; margin: 0; padding: 0; }
+        html {
+            scroll-padding-top: 76px;
+            scroll-behavior: smooth;
+        }
+        section[id],
+        [id] {
+            scroll-margin-top: 76px;
+        }
         body {
             font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
             background: var(--bg);
             color: var(--fg);
             line-height: 1.7;
             min-height: 100vh;
+            overflow-x: hidden;
+        }
+        :focus-visible {
+            outline: 3px solid var(--accent);
+            outline-offset: 2px;
+        }
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+        .skip-link {
+            position: absolute;
+            left: -9999px;
+            top: 0;
+            z-index: 1100;
+            background: var(--card);
+            color: var(--fg);
+            border: 2px solid var(--accent);
+            padding: 0.65rem 1rem;
+            border-radius: 6px;
+            font-weight: 600;
+            text-decoration: none;
+        }
+        .skip-link:focus {
+            left: 1rem;
+            top: 1rem;
         }
         .container {
             max-width: 1100px;
@@ -100,10 +171,13 @@
             text-decoration: none;
             font-size: 0.85rem;
             padding: 0.4rem 0.75rem;
+            min-height: 36px;
+            display: inline-flex;
+            align-items: center;
             border-radius: 6px;
             transition: background 0.15s;
         }
-        .nav a:hover { background: rgba(88, 166, 255, 0.1); }
+        .nav a:hover { background: rgba(88, 166, 255, 0.12); }
         .nav .nav-label {
             color: var(--muted);
             font-size: 0.75rem;
@@ -118,6 +192,8 @@
             border-radius: 10px;
             padding: 1.5rem;
             margin-bottom: 1.5rem;
+            overflow-x: auto;
+            max-width: 100%;
         }
         .card h2 {
             font-size: 1.25rem;
@@ -133,17 +209,20 @@
             margin: 1.25rem 0 0.5rem;
             color: var(--accent);
         }
+        .card ul {
+            padding-left: 1.5rem;
+        }
         /* Findings */
         .finding {
             padding: 0.85rem 1rem;
             margin: 0.6rem 0;
             border-radius: 6px;
             border-left: 3px solid var(--border);
-            background: rgba(255,255,255,0.02);
+            background: rgba(255, 255, 255, 0.02);
         }
-        .finding.good  { border-left-color: var(--good);  background: rgba(63,185,80,0.06); }
-        .finding.warn  { border-left-color: var(--warn);  background: rgba(210,153,34,0.06); }
-        .finding.bad   { border-left-color: var(--bad);   background: rgba(248,81,73,0.06); }
+        .finding.good { border-left-color: #3fb950; background: rgba(63, 185, 80, 0.06); }
+        .finding.warn { border-left-color: #d29922; background: rgba(210, 153, 34, 0.06); }
+        .finding.bad  { border-left-color: #f85149; background: rgba(248, 81, 73, 0.06); }
         .finding .tag {
             display: inline-block;
             font-size: 0.7rem;
@@ -154,9 +233,9 @@
             border-radius: 4px;
             margin-bottom: 0.4rem;
         }
-        .finding.good .tag { background: rgba(63,185,80,0.2);  color: var(--good); }
-        .finding.warn .tag { background: rgba(210,153,34,0.2);  color: var(--warn); }
-        .finding.bad  .tag { background: rgba(248,81,73,0.2);   color: var(--bad);  }
+        .finding.good .tag { background: rgba(63, 185, 80, 0.2);  color: #7ee787; }
+        .finding.warn .tag { background: rgba(210, 153, 34, 0.2); color: #f2cc60; }
+        .finding.bad  .tag { background: rgba(248, 81, 73, 0.2);  color: #ffa198; }
         .finding p { margin: 0.3rem 0 0; font-size: 0.95rem; }
         .finding .source {
             font-size: 0.8rem;
@@ -185,19 +264,26 @@
             padding: 0.6rem 0.75rem;
             border-bottom: 1px solid var(--border);
             vertical-align: top;
+            overflow-wrap: anywhere;
+            word-break: break-word;
         }
         tr:last-child td { border-bottom: none; }
-        .status-badge {
+        .status-badge,
+        .badge {
             display: inline-block;
             padding: 0.15rem 0.5rem;
             border-radius: 4px;
             font-size: 0.75rem;
             font-weight: 600;
         }
-        .status-ok   { background: rgba(63,185,80,0.15); color: var(--good); }
-        .status-warn { background: rgba(210,153,34,0.15); color: var(--warn); }
-        .status-bad  { background: rgba(248,81,73,0.15);  color: var(--bad);  }
-        .status-unknown { background: rgba(139,148,158,0.15); color: var(--muted); }
+        .status-ok,
+        .badge-good { background: rgba(63, 185, 80, 0.15); color: #56d364; }
+        .status-warn,
+        .badge-warn { background: rgba(210, 153, 34, 0.15); color: #e3b341; }
+        .status-bad,
+        .badge-bad  { background: rgba(248, 81, 73, 0.15); color: #ffa198; }
+        .status-unknown,
+        .badge-unknown { background: rgba(139, 148, 158, 0.15); color: #b1bac4; }
         /* Mermaid */
         .diagram-wrap {
             background: var(--card);
@@ -238,9 +324,9 @@
             padding: 0.2rem 0.6rem;
             border-radius: 4px;
         }
-        .priority-high   { background: rgba(248,81,73,0.2);  color: var(--bad); }
-        .priority-medium { background: rgba(210,153,34,0.2);  color: var(--warn); }
-        .priority-low    { background: rgba(63,185,80,0.2);   color: var(--good); }
+        .priority-high   { background: rgba(248, 81, 73, 0.2); color: #ffa198; }
+        .priority-medium { background: rgba(210, 153, 34, 0.2); color: #e3b341; }
+        .priority-low    { background: rgba(63, 185, 80, 0.2); color: #56d364; }
         .rec .rec-title { font-weight: 600; font-size: 1rem; margin-bottom: 0.3rem; }
         .rec .rec-detail { font-size: 0.9rem; color: var(--muted); }
         /* Buttons */
@@ -255,7 +341,9 @@
         .btn {
             display: inline-flex;
             align-items: center;
+            justify-content: center;
             gap: 0.5rem;
+            min-height: 44px;
             padding: 0.75rem 1.5rem;
             border-radius: 8px;
             font-size: 0.95rem;
@@ -266,27 +354,43 @@
             text-decoration: none;
         }
         .btn-primary {
-            background: linear-gradient(135deg, var(--accent), #1f6feb);
-            color: #fff;
+            background-color: #0d419d;
+            background-image: linear-gradient(135deg, #1158c7, #0d419d);
+            color: #ffffff;
         }
-        .btn-primary:hover { opacity: 0.9; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(88,166,255,0.3); }
+        .btn-primary:hover {
+            opacity: 0.95;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(17, 88, 199, 0.35);
+        }
         .btn-secondary {
             background: transparent;
             border: 1px solid var(--accent);
             color: var(--accent);
         }
-        .btn-secondary:hover { background: rgba(88,166,255,0.1); }
+        .btn-secondary:hover { background: rgba(88, 166, 255, 0.12); }
         .btn-wolf {
-            background: linear-gradient(135deg, var(--wolf), #a0a000);
+            background-color: #b5b836;
+            background-image: linear-gradient(135deg, #d4d658, #b5b836);
             color: #0d1117;
         }
-        .btn-wolf:hover { opacity: 0.9; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(204,204,79,0.3); }
+        .btn-wolf:hover {
+            opacity: 0.95;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(204, 204, 79, 0.3);
+        }
+        .status-feedback {
+            margin-top: 0.75rem;
+            font-size: 0.85rem;
+            color: var(--good);
+            min-height: 1.2em;
+        }
         /* Modal */
         .modal-overlay {
             display: none;
             position: fixed;
             inset: 0;
-            background: rgba(0,0,0,0.75);
+            background: rgba(0, 0, 0, 0.75);
             z-index: 1000;
             justify-content: center;
             align-items: center;
@@ -302,7 +406,7 @@
             width: 100%;
             max-height: 80vh;
             overflow-y: auto;
-            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
         }
         .modal h2 {
             font-size: 1.3rem;
@@ -322,7 +426,12 @@
             font-size: 0.9rem;
             resize: vertical;
         }
-        .modal textarea:focus { outline: none; border-color: var(--accent); }
+        .modal textarea::placeholder { color: var(--muted); opacity: 1; }
+        .modal textarea:focus-visible {
+            border-color: var(--accent);
+            outline: 3px solid var(--accent);
+            outline-offset: 2px;
+        }
         .modal .btn-row { border-top: none; padding-top: 0; margin-top: 1rem; }
         .modal-close {
             float: right;
@@ -332,6 +441,12 @@
             font-size: 1.5rem;
             cursor: pointer;
             line-height: 1;
+            min-width: 44px;
+            min-height: 44px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 6px;
         }
         .modal-close:hover { color: var(--fg); }
         /* Footer */
@@ -343,43 +458,164 @@
             color: var(--muted);
             font-size: 0.8rem;
         }
+        /* Light theme */
+        @media (prefers-color-scheme: light) {
+            :root {
+                --bg: #f6f8fa;
+                --fg: #1f2328;
+                --accent: #0969da;
+                --accent-warm: #bc4c00;
+                --border: #d0d7de;
+                --card: #ffffff;
+                --muted: #57606a;
+                --good: #116329;
+                --warn: #7d4e00;
+                --bad: #a40e26;
+                --wolf: #6e7700;
+            }
+            .header h1 {
+                background: linear-gradient(135deg, #0969da, #4d5800);
+                -webkit-background-clip: text;
+                -webkit-text-fill-color: transparent;
+                background-clip: text;
+            }
+            .nav { background: rgba(246, 248, 250, 0.95); }
+            .nav a:hover { background: rgba(9, 105, 218, 0.1); }
+            .finding { background: rgba(31, 35, 40, 0.03); }
+            .finding.good { border-left-color: #116329; background: rgba(17, 99, 41, 0.07); }
+            .finding.warn { border-left-color: #7d4e00; background: rgba(125, 78, 0, 0.07); }
+            .finding.bad  { border-left-color: #a40e26; background: rgba(164, 14, 38, 0.07); }
+            .finding.good .tag,
+            .status-ok,
+            .badge-good,
+            .priority-low { background: rgba(17, 99, 41, 0.14); color: #116329; }
+            .finding.warn .tag,
+            .status-warn,
+            .badge-warn,
+            .priority-medium { background: rgba(125, 78, 0, 0.14); color: #7d4e00; }
+            .finding.bad .tag,
+            .status-bad,
+            .badge-bad,
+            .priority-high { background: rgba(164, 14, 38, 0.14); color: #a40e26; }
+            .status-unknown,
+            .badge-unknown { background: rgba(87, 96, 106, 0.14); color: #424a53; }
+            .btn-secondary:hover { background: rgba(9, 105, 218, 0.08); }
+            .btn-wolf {
+                background-color: #b5b836;
+                background-image: linear-gradient(135deg, #d4d658, #b5b836);
+                color: #0d1117;
+            }
+        }
+        /* Reduced motion */
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto; }
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+            .btn-primary:hover,
+            .btn-wolf:hover { transform: none; }
+        }
+        /* Increased contrast */
+        @media (prefers-contrast: more) {
+            :root {
+                --border: #8b949e;
+                --muted: #c9d1d9;
+            }
+            .card,
+            .finding,
+            .rec,
+            .modal,
+            .diagram-wrap,
+            .btn-secondary { border-width: 2px; }
+            .nav a { text-decoration: underline; }
+            .finding .tag,
+            .status-badge,
+            .badge,
+            .rec-priority { border: 1px solid currentColor; }
+        }
+        @media (prefers-contrast: more) and (prefers-color-scheme: light) {
+            :root {
+                --border: #424a53;
+                --muted: #32383f;
+            }
+        }
+        /* Windows High Contrast / Forced Colors */
+        @media (forced-colors: active) {
+            .header h1 {
+                background: none;
+                -webkit-background-clip: border-box;
+                background-clip: border-box;
+                -webkit-text-fill-color: currentColor;
+                color: CanvasText;
+            }
+            .nav {
+                background: Canvas;
+                border-bottom: 2px solid ButtonText;
+            }
+            .card,
+            .finding,
+            .rec,
+            .modal,
+            .diagram-wrap { border: 1px solid CanvasText; }
+            .btn,
+            .status-badge,
+            .badge,
+            .rec-priority,
+            .finding .tag {
+                border: 1px solid ButtonText;
+                forced-color-adjust: auto;
+            }
+        }
         /* Responsive */
         @media (max-width: 640px) {
             .container { padding: 1rem; }
             .header h1 { font-size: 1.6rem; }
             .nav { overflow-x: auto; flex-wrap: nowrap; padding: 0.5rem 1rem; }
-            .nav a { font-size: 0.75rem; padding: 0.3rem 0.5rem; }
-            .btn { padding: 0.6rem 1rem; font-size: 0.85rem; }
+            .nav a { font-size: 0.75rem; padding: 0.3rem 0.5rem; min-height: 36px; }
+            .btn { padding: 0.6rem 1rem; font-size: 0.85rem; min-height: 44px; }
         }
         /* Print */
         @media print {
-            .nav, .btn-row, .modal-overlay { display: none !important; }
+            .skip-link, .nav, .btn-row, .modal-overlay { display: none !important; }
             body { background: #fff; color: #000; }
+            .header h1 {
+                background: none;
+                -webkit-background-clip: border-box;
+                background-clip: border-box;
+                -webkit-text-fill-color: currentColor;
+                color: #000;
+            }
             .card { border: 1px solid #ccc; background: #fff; }
         }
     </style>
 </head>
 <body>
 
+<a class="skip-link" href="#main-content">Skip to main content</a>
+
 <div class="container">
 
     <!-- HEADER -->
-    <div class="header">
-        <span class="wolf-mark">🐺</span>
+    <header class="header">
+        <span class="wolf-mark" aria-hidden="true">🐺</span>
         <h1>Surgical Investigation Report</h1>
         <div class="meta">
             <span>Project: <strong>Surgical-Investigation</strong></span>
-            <span>│</span>
-            <span>Generated: 2026-10-13</span>
-            <span>│</span>
+            <span aria-hidden="true">│</span>
+            <span>Generated: 2026-11-15</span>
+            <span aria-hidden="true">│</span>
             <span>Mode: <strong>Investigator</strong></span>
-            <span>│</span>
+            <span aria-hidden="true">│</span>
             <span>By: Fenrie</span>
         </div>
-    </div>
+    </header>
 
     <!-- STICKY NAV -->
-    <nav class="nav">
+    <nav class="nav" aria-label="Report sections">
         <span class="nav-label">Jump to:</span>
         <a href="#mission">Mission</a>
         <a href="#dependencies">Dependencies</a>
@@ -391,22 +627,22 @@
         <a href="#interactive">Interactive</a>
     </nav>
 
+    <main id="main-content">
+
     <!-- 1. MISSION -->
     <section id="mission">
         <div class="card">
-            <h2>🎯 Project Mission</h2>
-            
-<p><strong>Stated Purpose:</strong> Deep project investigation with strategy-driven search, multi-format output, and skill composition.</p>
-<p><strong>Success Criteria:</strong> Autonomous analysis across mission, dependencies, best practices, optimality, and agent config; delivery of 4 formats (HTML, JSON, MD, SARIF) with 4 Mermaid diagrams; or direct YOLO execution in Project-Manager mode.</p>
-<p><strong>Stated vs Actual Gap:</strong> v1.1.0 claimed multi-format output, but only HTML was present in templates/, and CI body assertions were failing. Meta-investigation in v1.2.0 added JSON, Markdown, and SARIF templates, fixed CI assertions, and expanded tests to 85 passing checks.</p>
-
+            <h2><span aria-hidden="true">🎯</span> Project Mission</h2>
+            <p><strong>Stated Purpose:</strong> Deep project investigation with strategy-driven search, multi-format output, and AgentSurgery skill composition.</p>
+            <p><strong>Success Criteria:</strong> Autonomous analysis across mission, dependencies/SBOM, best practices (including WCAG 2.2 AA and observability), optimality, and agent config; delivery of 4 formats (HTML, JSON Schema 2020-12, Markdown, SARIF 2.1.0) with accessible Mermaid v11 diagrams; or Project-Manager Plan-First / YOLO execution.</p>
+            <p><strong>Stated vs Actual Gap:</strong> Upgraded from v1.4.0 to v1.5.0: added Project-Manager Plan-First (Step 8c) and proportionality gates, upgraded HTML templates and docs reports to Mermaid v11 + ELK + WCAG 2.2 AA contrast/targets/landmarks, fixed schema parity (`unevaluatedProperties: false`, optional `accessibility`/`observability` and `sbom`, valid `agentFiles[].type`), and standardized canonical `conform.py` (v2) + 8-mirror `sync-skill.sh` (v2).</p>
         </div>
     </section>
 
     <!-- 2. DEPENDENCIES -->
     <section id="dependencies">
         <div class="card">
-            <h2>📦 Dependencies</h2>
+            <h2><span aria-hidden="true">📦</span> Dependencies</h2>
             <table>
                 <thead>
                     <tr>
@@ -418,12 +654,11 @@
                     </tr>
                 </thead>
                 <tbody>
-                    
-<tr><td><code>python</code></td><td>>=3.10</td><td>3.12.7</td><td><span class="badge badge-good">Good</span></td><td>Core execution runtime</td></tr>
-<tr><td><code>pytest</code></td><td>8.x</td><td>8.3.3</td><td><span class="badge badge-good">Good</span></td><td>Automated test execution</td></tr>
-<tr><td><code>pyyaml</code></td><td>6.x</td><td>6.0.2</td><td><span class="badge badge-good">Good</span></td><td>Zero-dependency regex fallback implemented</td></tr>
-<tr><td><code>mermaid.js</code></td><td>10.x</td><td>10.9.1</td><td><span class="badge badge-good">Good</span></td><td>CDN-delivered dark mode diagram rendering</td></tr>
-
+                    <tr><td><code>python</code></td><td>&gt;=3.10</td><td>3.13</td><td><span class="badge badge-good">Good</span></td><td>Core execution runtime with PEP 668 aware CI runner</td></tr>
+                    <tr><td><code>pytest</code></td><td>9.2.0</td><td>9.2.0</td><td><span class="badge badge-good">Good</span></td><td>Zero-skip test execution covering skill, scripts, and HTML WCAG rules</td></tr>
+                    <tr><td><code>pyyaml</code></td><td>6.0.3</td><td>6.0.3</td><td><span class="badge badge-good">Good</span></td><td>Frontmatter YAML parser paired with dependency-free regex fallback</td></tr>
+                    <tr><td><code>jsonschema</code></td><td>4.26.0</td><td>4.26.0</td><td><span class="badge badge-good">Good</span></td><td>Enforces Draft 2020-12 report schema contract in CI</td></tr>
+                    <tr><td><code>mermaid</code> + <code>@mermaid-js/layout-elk</code></td><td>11.x</td><td>11.x</td><td><span class="badge badge-good">Good</span></td><td>ESM module loader with ELK layout registration and dark/light sync</td></tr>
                 </tbody>
             </table>
         </div>
@@ -432,130 +667,131 @@
     <!-- 3. BEST PRACTICES -->
     <section id="best-practices">
         <div class="card">
-            <h2>⚙️ Engineering Best Practices</h2>
+            <h2><span aria-hidden="true">⚙️</span> Engineering Best Practices</h2>
 
             <h3>Code Quality</h3>
-            <p><span class="badge badge-good">Good</span> Procedural rules cleanly decoupled from topical references in <code>references/</code>. [Tier 1: Hermes Authoring Standards]</p>
+            <p><span class="badge badge-good">Good</span> Procedural workflow rules in <code>SKILL.md</code> are compact (&lt;=300 lines, &lt;=20 KB) and decoupled from <code>references/</code>; Python scripts pass <code>ruff</code> (E/W/F/I/B/UP/SIM/C901) and <code>mypy --strict</code>. [Tier 1: Quality Gates]</p>
 
             <h3>Architecture</h3>
-            <p><span class="badge badge-good">Good</span> Orchestrator architecture composes with AgentSurgery family skills. [Tier 1: AgentSurgery System Architecture]</p>
+            <p><span class="badge badge-good">Good</span> Orchestrator composes cleanly with bare portable <code>related_skills</code> across the 7-skill AgentSurgery family without plugin-prefixed names. [Tier 1: AgentSurgery Family Spec]</p>
 
             <h3>Testing</h3>
-            <p><span class="badge badge-good">Good</span> 85 automated unit & integration tests passing in 0.02s. [Tier 1: test_surgical_investigation_skill.py]</p>
+            <p><span class="badge badge-good">Good</span> Automated <code>pytest</code> suite verifies frontmatter, Plan-First mode, canonical <code>conform.py</code>, 8-target <code>sync-skill.sh</code>, schema validation, and WCAG rules with 0 skipped tests. [Tier 1: tests/]</p>
 
             <h3>Security</h3>
-            <p><span class="badge badge-good">Good</span> Zero machine-local absolute paths or hardcoded secrets. [Tier 1: Code Quality Audit]</p>
+            <p><span class="badge badge-good">Good</span> Zero machine-local absolute paths or hardcoded secrets; reports support SBOM, CVSS v4.0, EPSS, CISA KEV, and reachability tracking. [Tier 1: report.schema.json &amp; Code Audit]</p>
 
             <h3>Performance</h3>
-            <p><span class="badge badge-good">Good</span> Bounded file sizes (<100KB per file) prevent agent token context exhaustion. [Tier 1: CI File Size Benchmarks]</p>
+            <p><span class="badge badge-good">Good</span> Single-pass regex checks, bounded token-conscious markdown files, and strategy search budgets prevent runaway subagent loops. [Tier 1: CI File Size Benchmarks]</p>
 
             <h3>Documentation</h3>
-            <p><span class="badge badge-good">Good</span> Documentation, README, and reference guides 100% synchronized with codebase. [Tier 1: Workspace Review]</p>
+            <p><span class="badge badge-good">Good</span> <code>README.md</code>, <code>AGENTS.md</code>, <code>SKILL.md</code>, and <code>references/</code> match disk paths verified by <code>conform.py</code>. [Tier 1: conform.py v2]</p>
+
+            <h3>Accessibility (WCAG 2.2)</h3>
+            <p><span class="badge badge-good">Good</span> HTML reports satisfy SC 1.4.3 (&gt;=4.5:1 composited contrast in dark and light themes), SC 2.4.11 (`scroll-margin-top: 76px`), SC 2.5.8 (`44x44` modal close target), focus trapping, and `prefers-reduced-motion` / `forced-colors` media rules. [Tier 1: W3C WCAG 2.2]</p>
+
+            <h3>Observability</h3>
+            <p><span class="badge badge-good">Good</span> CI local runner executes all workflow validation steps without short-circuiting on the first failure, while SARIF 2.1.0 outputs map rules cleanly to file URIs. [Tier 1: run-ci-locally.py &amp; OASIS SARIF 2.1.0]</p>
         </div>
     </section>
 
     <!-- 4. OPTIMALITY -->
     <section id="optimality">
         <div class="card">
-            <h2>📊 Implementation Optimality</h2>
-            
-<p><strong>Algorithm Choice:</strong> Dual-mode parsing combines native PyYAML with a robust zero-dependency regex fallback, ensuring instant initialization across environments.</p>
-<p><strong>Complexity:</strong> O(N) single-pass scans over text files with early-exit conditions.</p>
-<p><strong>Resource Usage:</strong> Negligible memory footprint (<10MB); repository footprint bounded under 200KB.</p>
-<p><strong>Alternative Approaches:</strong> Declarative markdown procedure rules preferred over rigid code DSLs for maximum LLM adaptability.</p>
-<p><strong>Scalability:</strong> Search budgets and cache TTLs prevent runaway subagent calls regardless of project size.</p>
-
+            <h2><span aria-hidden="true">📊</span> Implementation Optimality</h2>
+            <p><strong>Algorithm Choice:</strong> Dual-mode YAML parsing combines <code>yaml.safe_load</code> with a zero-dependency fallback and path normalization; sync deduplication resolves <code>realpath</code> across both parent dirs and leaf symlinks.</p>
+            <p><strong>Complexity:</strong> O(N) single-pass scans over skill markdown and mirror paths.</p>
+            <p><strong>Resource Usage:</strong> Lightweight CLI validators; HTML report loads Mermaid v11 ESM + ELK directly from CDN with zero build pipeline.</p>
+            <p><strong>Alternative Approaches:</strong> Declarative markdown procedures plus JSON Schema 2020-12 contracts preserve LLM flexibility while enforcing deterministic CI invariants.</p>
+            <p><strong>Scalability:</strong> Search budgets, incremental cache TTLs, and proportional output gates adapt seamlessly from single-file checks to multi-repo swarms.</p>
         </div>
     </section>
 
     <!-- 5. DIAGRAMS -->
     <section id="diagrams">
         <div class="card">
-            <h2>📐 Architecture Diagrams</h2>
+            <h2><span aria-hidden="true">📐</span> Architecture Diagrams</h2>
 
             <div class="diagram-wrap">
                 <div class="diagram-title">Backend Architecture</div>
                 <div class="mermaid">
-                flowchart TD
-    subgraph Input["Execution Trigger"]
-        U["User Prompt / Audit Request"] --> S0["Step 0: Mode Selection Prompt"]
-        S0 --> Mode{"Selected Mode?"}
-    end
+architecture-beta
+    accTitle: Surgical-Investigation Backend Architecture Pipeline
+    accDescr: Pipeline connecting Step 0 mode selection through Steps 0.5 and 0.7 search strategy and cache lookup, Steps 1 through 7 core investigation, Steps 7.5 and 8a multi-format delivery, Steps 8b and 8c Project-Manager YOLO and Plan-First modes, and the 4-pillar Best You Can Do closeout.
 
-    subgraph InvestigatorFlow["Investigator Pipeline"]
-        Mode -->|1. Investigator| S05["Step 0.5: Search Strategy Selection"]
-        S05 --> S07["Step 0.7: Cache Lookup / Check Fingerprint"]
-        S07 --> S1["Step 1: Define Scope & Confirmation"]
-        S1 --> S2["Step 2: Mission Verification"]
-        S2 --> S3["Step 3: Dependency Audit"]
-        S3 --> S4["Step 4: Best Practices Assessment"]
-        S4 --> S5["Step 5: Optimality Analysis"]
-        S5 --> S6["Step 6: Agent Files Audit"]
-        S6 --> S7["Step 7: Strategy-Driven External Research"]
-        S7 --> S75["Step 7.5: Multi-Format Serialization"]
-        S75 --> S8a["Step 8a: Generate HTML, JSON, MD, SARIF & 4 Diagrams"]
-    end
+    group input(cloud)[Trigger and Mode Gate]
+    service user(server)[User Prompt] in input
+    service mode(cloud)[Step 0 Mode Gate] in input
 
-    subgraph ProjectManagerFlow["Project-Manager Pipeline (YOLO)"]
-        Mode -->|2. Project-Manager| S1PM["Steps 1-7: Same Deep Investigation"]
-        S1PM --> S8b["Step 8b: YOLO Direct Execution"]
-        S8b --> PMBuild["Apply Code Fixes & Refactors"]
-        PMBuild --> PMVerify["Verify Code & Pass Tests"]
-        PMVerify --> PMClose["Exact Phrase: 'This was the best I can do!'"]
-    end
+    group inv(server)[Investigator Pipeline]
+    service strategy(disk)[Steps 0.5-0.7 Strategy and Cache] in inv
+    service core(server)[Steps 1-7 Core Investigation] in inv
+    service formats(database)[Steps 7.5-8a Multi-Format Reports] in inv
 
-    subgraph EscalationGate["Escalation Subsystem"]
-        Challenge{"User Asks: 'Is this the best you can do?'"}
-        S8a --> Challenge
-        Challenge -->|Yes| Escalate["4-Pillar Escalation Protocol"]
-        Escalate --> P1["1. Subagent Depth"]
-        Escalate --> P2["2. Multi-Format Expansion"]
-        Escalate --> P3["3. External Verification Tier 1-2"]
-        Escalate --> P4["4. Actionable Endpoints & Controls"]
-        P1 & P2 & P3 & P4 --> S9["Step 9: Verification & Closeout"]
-    end
+    group pm(disk)[Project-Manager Modes]
+    service plan(disk)[Step 8c Plan-First Document] in pm
+    service yolo(server)[Step 8b YOLO Direct Execution] in pm
 
+    group esc(cloud)[Escalation and Verification]
+    service pillars(cloud)[4-Pillar Best You Can Do] in esc
+    service closeout(server)[Step 9 Verification and Closeout] in esc
+
+    user:R --> L:mode
+    mode:R --> L:strategy
+    strategy:R --> L:core
+    core:R --> L:formats
+    core:B --> T:plan
+    core:B --> T:yolo
+    formats:R --> L:pillars
+    pillars:R --> L:closeout
+    yolo:R --> L:closeout
+    plan:R --> L:closeout
                 </div>
             </div>
 
             <div class="diagram-wrap">
                 <div class="diagram-title">Frontend Architecture</div>
                 <div class="mermaid">
-                flowchart LR
+flowchart LR
+    accTitle: Surgical-Investigation Frontend Delivery Pipeline
+    accDescr: Data flow from synthesized findings and recommendations into interactive HTML, JSON Schema 2020-12 export, Markdown summaries, and SARIF 2.1.0 alerts for browser interactivity and CI gates.
+
     subgraph DataPipeline["Investigation Data Synthesis"]
-        CoreData["Synthesized Findings & Recommendations"]
+        CoreData["Synthesized Findings &amp; Recommendations"]
     end
 
-    subgraph OutputFormats["Multi-Format Delivery (Step 7.5 & 8a)"]
-        CoreData --> HTMLOut["HTML Report (Interactive)"]
-        CoreData --> JSONOut["JSON Export (CI Automation)"]
-        CoreData --> MDOut["Markdown Document (PRs & Wikis)"]
+    subgraph OutputFormats["Multi-Format Delivery (Step 7.5 &amp; 8a)"]
+        CoreData --> HTMLOut["HTML Report (WCAG 2.2 AA)"]
+        CoreData --> JSONOut["JSON Export (Schema 2020-12)"]
+        CoreData --> MDOut["Markdown Document (PRs &amp; Wikis)"]
         CoreData --> SARIFOut["SARIF 2.1.0 (Code Scanning)"]
     end
 
     subgraph HTMLInteraction["HTML Report Interactivity"]
         HTMLOut --> Nav["Sticky Top Navigation Bar"]
-        HTMLOut --> MermaidRender["Inline Mermaid JS (Theme: Dark)"]
-        HTMLOut --> ModalTrigger["Follow-up Request Modal"]
+        HTMLOut --> MermaidRender["Mermaid v11 + ELK (Dark/Light Sync)"]
+        HTMLOut --> ModalTrigger["Accessible Follow-up Modal"]
         HTMLOut --> ImplementBtn["IMPLEMENT Button Trigger"]
-        
-        ModalTrigger --> AgentBridge["Hermes Agent Bridge / Window Event"]
+
+        ModalTrigger --> AgentBridge["Hermes Agent Bridge / Clipboard Fallback"]
         ImplementBtn --> AgentBridge
     end
 
     subgraph CIIntegration["CI / Static Analysis Consumption"]
         SARIFOut --> GHScan["GitHub Code Scanning Alerts"]
-        JSONOut --> AutomatedGates["Test & Quality Gates"]
+        JSONOut --> AutomatedGates["check-jsonschema &amp; Quality Gates"]
         MDOut --> PRSummary["Pull Request Summary Comment"]
     end
-
                 </div>
             </div>
 
             <div class="diagram-wrap">
                 <div class="diagram-title">Research Findings</div>
                 <div class="mermaid">
-                flowchart TD
+flowchart TD
+    accTitle: Surgical-Investigation Research and Credibility Architecture
+    accDescr: Eight search strategies in Step 0.5 feed the incremental fingerprint-keyed cache in Step 0.7 and Tier 1 through Tier 5 credibility weighting to rank verified findings and recommendations.
+
     subgraph Strategies["8 Search Strategies (Step 0.5)"]
         CF["codebase-first (Budget: 60s, 2 agents)"]
         TD["targeted-docs (Budget: 90s, 3 agents, 5 sources)"]
@@ -584,50 +820,54 @@
 
     Strategies --> Caching
     Caching --> Credibility
-    Credibility --> Synthesis["Ranked Findings & Actionable Recommendations"]
-
+    Credibility --> Synthesis["Ranked Findings &amp; Actionable Recommendations"]
                 </div>
             </div>
 
             <div class="diagram-wrap">
                 <div class="diagram-title">Entire Project — Full System View</div>
                 <div class="mermaid">
-                flowchart TB
-    subgraph ClientLayer["User Interaction & Activation"]
+flowchart TB
+    accTitle: Surgical-Investigation Full System Architecture
+    accDescr: End-to-end overview from user prompt and Step 0 mode selection through the 7-step core investigation, composed AgentSurgery family skills, Investigator multi-format outputs, Project-Manager Plan-First and YOLO modes, and Step 9 verification.
+
+    subgraph ClientLayer["User Interaction &amp; Activation"]
         UserPrompt["User Prompt: 'Investigate project'"] --> S0["Step 0: Mode Selection Prompt"]
         S0 --> S05["Step 0.5: Search Strategy Inferred/Selected"]
     end
 
     subgraph OrchestrationCore["Surgical-Investigation Core"]
         S05 --> AuditLoop["7-Step Surgical Investigation Core"]
-        AuditLoop --> Step1["1. Scope Definition"]
+        AuditLoop --> Step1["1. Scope Definition &amp; Identity Check"]
         AuditLoop --> Step2["2. Mission Verification"]
-        AuditLoop --> Step3["3. Dependency Audit"]
-        AuditLoop --> Step4["4. Best Practices Assessment"]
+        AuditLoop --> Step3["3. Dependency &amp; SBOM Audit"]
+        AuditLoop --> Step4["4. Best Practices &amp; WCAG Assessment"]
         AuditLoop --> Step5["5. Optimality Check"]
         AuditLoop --> Step6["6. Agent Files Audit"]
         AuditLoop --> Step7["7. External Research"]
     end
 
-    subgraph SkillComposition["Composed AgentSurgery Skills"]
-        Step3 -.-> SO["surgical-orchestration (Parallel Manifest Checks)"]
-        Step3 -.-> SIMPL["surgical-implementation (Dep Audit)"]
-        Step4 -.-> CRQ["code-review-and-quality"]
+    subgraph SkillComposition["Composed AgentSurgery Family Skills"]
+        Step1 -.-> SO["surgical-orchestration (Parallel Dispatch)"]
+        Step3 -.-> SIMPL["surgical-implementation (Execution)"]
+        Step4 -.-> SA["surgical-audit (Verification &amp; Audits)"]
         Step6 -.-> SHH["surgical-hermesdothealth (.hermes Health)"]
-        Step7 -.-> GC["grounded-citations & parallel-cli"]
-        Step7 -.-> CNM["competitor-news-monitor"]
+        Step4 -.-> SB["surgical-building &amp; plastic-surgery"]
     end
 
-    subgraph Deliverables["Outputs & Verification"]
+    subgraph Deliverables["Outputs &amp; Verification"]
         InvestigatorMode["Investigator Mode"] --> Formats["4 Deliverables (HTML, JSON, MD, SARIF)"]
-        ProjectManagerMode["Project-Manager Mode"] --> DirectBuild["YOLO Direct Build & Verify"]
+        PlanFirstMode["Project-Manager Plan-First"] --> PlanDoc["Step 8c: Implementation Plan Document"]
+        ProjectManagerMode["Project-Manager YOLO"] --> DirectBuild["Step 8b: Direct Build &amp; Verify"]
         Formats --> EscalationGate["Best You Can Do Protocol"]
-        EscalationGate --> Verification["Step 9: Closeout & Superpowers Verification"]
+        PlanDoc --> Verification["Step 9: Verification &amp; Closeout"]
+        DirectBuild --> Verification
+        EscalationGate --> Verification
     end
 
     AuditLoop --> InvestigatorMode
+    AuditLoop --> PlanFirstMode
     AuditLoop --> ProjectManagerMode
-
                 </div>
             </div>
         </div>
@@ -636,87 +876,83 @@
     <!-- 6. FINDINGS SUMMARY -->
     <section id="findings">
         <div class="card">
-            <h2>📋 Findings Summary</h2>
-            
-<ul>
-<li><span class="badge badge-good">Good</span> <strong>Mission:</strong> Stated mission and implementation 100% aligned.</li>
-<li><span class="badge badge-good">Good</span> <strong>Multi-Format Parity:</strong> Full templates for HTML, JSON, MD, and SARIF created.</li>
-<li><span class="badge badge-good">Good</span> <strong>Test Suite:</strong> 85 automated tests passing with zero failures.</li>
-<li><span class="badge badge-good">Good</span> <strong>Escalation Protocol:</strong> 4-pillar response protocol fully codified and verified.</li>
-</ul>
-
+            <h2><span aria-hidden="true">📋</span> Findings Summary</h2>
+            <ul>
+                <li><span class="badge badge-good">Good</span> <strong>Mission:</strong> Stated mission and v1.5.0 implementation aligned across Investigator, Plan-First, and YOLO workflows.</li>
+                <li><span class="badge badge-good">Good</span> <strong>WCAG 2.2 AA &amp; Mermaid v11:</strong> HTML reports use Mermaid 11 ESM + <code>@mermaid-js/layout-elk</code>, styled <code>.badge</code> tokens, high-contrast colors, keyboard focus trap, and accessibility media queries.</li>
+                <li><span class="badge badge-good">Good</span> <strong>Schema &amp; SARIF Parity:</strong> Draft 2020-12 <code>report.schema.json</code> and SARIF 2.1.0 outputs validate cleanly with zero errors.</li>
+                <li><span class="badge badge-good">Good</span> <strong>Canonical Scripts &amp; 8 Mirrors:</strong> <code>conform.py</code> (v2) and <code>sync-skill.sh</code> (v2) pass static analysis and verify all 8 target install roots.</li>
+            </ul>
         </div>
     </section>
 
     <!-- 7. RECOMMENDATIONS -->
     <section id="recommendations">
         <div class="card">
-            <h2>💡 Recommendations</h2>
+            <h2><span aria-hidden="true">💡</span> Recommendations</h2>
             <p>These are actionable recommendations for the project, prioritized. Each includes what to do, why, and estimated effort.</p>
 
-            
-
-            
-<div class="rec">
-    <div class="rec-header"><span class="rec-priority priority-high">High</span></div>
-    <div class="rec-title">Automated SARIF Report Upload via GitHub Action</div>
-    <div class="rec-detail">
-        <strong>Why:</strong> Enables automated code scanning alerts and annotations directly in GitHub pull requests.<br>
-        <strong>What:</strong> Add reusable GitHub Action workflow calling surgical-investigation in SARIF mode.<br>
-        <strong>Endpoint / CLI:</strong> <code>surgical-investigation run --mode investigator --format sarif --out docs/</code><br>
-        <strong>Interactive Control:</strong> GitHub Security tab alerts and inline PR checks.<br>
-        <strong>Effort:</strong> 1 day<br>
-        <strong>Source:</strong> OASIS SARIF 2.1.0 Specification [Tier 1]
-    </div>
-</div>
-<div class="rec">
-    <div class="rec-header"><span class="rec-priority priority-medium">Medium</span></div>
-    <div class="rec-title">CLI Diagnostic Pre-flight Subcommand (scripts/investigate.py)</div>
-    <div class="rec-detail">
-        <strong>Why:</strong> Provides quick terminal access to audit engine without requiring interactive chat session.<br>
-        <strong>What:</strong> Add scripts/investigate.py CLI driver accepting mode and strategy flags.<br>
-        <strong>Endpoint / CLI:</strong> <code>python3 -m surgical_investigation --target . --mode investigator</code><br>
-        <strong>Interactive Control:</strong> Terminal progress bar with interactive strategy selection menu.<br>
-        <strong>Effort:</strong> 2 days<br>
-        <strong>Source:</strong> Agent CLI Architecture Standards [Tier 2]
-    </div>
-</div>
-<div class="rec">
-    <div class="rec-header"><span class="rec-priority priority-medium">Medium</span></div>
-    <div class="rec-title">External Research Cache Invalidation Manager</div>
-    <div class="rec-detail">
-        <strong>Why:</strong> Prevents redundant subagent queries while guaranteeing cache staleness eviction on new commits.<br>
-        <strong>What:</strong> Implement git commit tree hash check to invalidate expired query caches.<br>
-        <strong>Endpoint / CLI:</strong> <code>surgical-investigation cache prune --max-age 7d</code><br>
-        <strong>Interactive Control:</strong> Force-refresh toggle switch in HTML report header.<br>
-        <strong>Effort:</strong> 1-2 days<br>
-        <strong>Source:</strong> SKILL.md Step 0.7 Cache Specification [Tier 1]
-    </div>
-</div>
-
+            <div class="rec">
+                <div class="rec-header"><span class="rec-priority priority-high">High</span></div>
+                <div class="rec-title">Automated SARIF Report Upload via GitHub Action</div>
+                <div class="rec-detail">
+                    <strong>Why:</strong> Enables automated code scanning alerts and annotations directly in GitHub pull requests.<br>
+                    <strong>What:</strong> Add reusable GitHub Action workflow calling surgical-investigation in SARIF mode.<br>
+                    <strong>Endpoint / CLI:</strong> <code>surgical-investigation run --mode investigator --format sarif --out docs/</code><br>
+                    <strong>Interactive Control:</strong> GitHub Security tab alerts and inline PR checks.<br>
+                    <strong>Effort:</strong> 1 day<br>
+                    <strong>Source:</strong> OASIS SARIF 2.1.0 Specification [Tier 1]
+                </div>
+            </div>
+            <div class="rec">
+                <div class="rec-header"><span class="rec-priority priority-medium">Medium</span></div>
+                <div class="rec-title">CLI Diagnostic Pre-flight Subcommand (scripts/investigate.py)</div>
+                <div class="rec-detail">
+                    <strong>Why:</strong> Provides quick terminal access to audit engine without requiring interactive chat session.<br>
+                    <strong>What:</strong> Add scripts/investigate.py CLI driver accepting mode and strategy flags.<br>
+                    <strong>Endpoint / CLI:</strong> <code>python3 -m surgical_investigation --target . --mode investigator</code><br>
+                    <strong>Interactive Control:</strong> Terminal progress bar with interactive strategy selection menu.<br>
+                    <strong>Effort:</strong> 2 days<br>
+                    <strong>Source:</strong> Agent CLI Architecture Standards [Tier 2]
+                </div>
+            </div>
+            <div class="rec">
+                <div class="rec-header"><span class="rec-priority priority-medium">Medium</span></div>
+                <div class="rec-title">External Research Cache Invalidation Manager</div>
+                <div class="rec-detail">
+                    <strong>Why:</strong> Prevents redundant subagent queries while guaranteeing cache staleness eviction on new commits.<br>
+                    <strong>What:</strong> Implement git commit tree hash check to invalidate expired query caches.<br>
+                    <strong>Endpoint / CLI:</strong> <code>surgical-investigation cache prune --max-age 7d</code><br>
+                    <strong>Interactive Control:</strong> Force-refresh toggle switch in HTML report header.<br>
+                    <strong>Effort:</strong> 1-2 days<br>
+                    <strong>Source:</strong> SKILL.md Step 0.7 Cache Specification [Tier 1]
+                </div>
+            </div>
         </div>
     </section>
 
     <!-- 8. INTERACTIVE FEATURES -->
     <section id="interactive">
         <div class="card">
-            <h2>🔧 Interactive Features</h2>
+            <h2><span aria-hidden="true">🔧</span> Interactive Features</h2>
 
             <h3>Report Features</h3>
             <ul>
                 <li><strong>Quick navigate</strong> — use the sticky top bar to jump to any section</li>
-                <li><strong>Mermaid diagrams</strong> — rendered inline, scroll to zoom, drag to pan</li>
+                <li><strong>Mermaid diagrams</strong> — rendered inline with ELK layout and automatic dark/light theme sync</li>
                 <li><strong>Find in page</strong> — Ctrl+F / Cmd+F works across the full report</li>
                 <li><strong>Print-friendly</strong> — print styles strip navigation and buttons</li>
             </ul>
 
             <h3>Request a Follow-up Investigation</h3>
             <p>Found something you want dug into further? Click below and tell me what to investigate.</p>
-            <button class="btn btn-secondary" onclick="openModal()">🔍 Request Follow-up</button>
+            <button class="btn btn-secondary" type="button" onclick="openModal()"><span aria-hidden="true">🔍</span> Request Follow-up</button>
 
             <h3 style="margin-top:1.5rem;">Implement Findings &amp; Recommendations</h3>
             <p>Ready to act on what was found? Click below to have Fenrie implement the findings and recommendations directly — following best practices from this investigation.</p>
-            <button class="btn btn-wolf" onclick="implementFindings()">🚀 IMPLEMENT FINDINGS/RECOMMENDATIONS</button>
+            <button class="btn btn-wolf" type="button" onclick="implementFindings()"><span aria-hidden="true">🚀</span> IMPLEMENT FINDINGS/RECOMMENDATIONS</button>
+
+            <div id="interactive-status" class="status-feedback" role="status" aria-live="polite"></div>
 
             <div class="btn-row" style="border-top:none; padding-top:0; margin-top:1.5rem;">
                 <p style="color:var(--muted); font-size:0.85rem; width:100%;">
@@ -726,58 +962,129 @@
         </div>
     </section>
 
+    </main>
+
     <!-- FOOTER -->
     <footer>
-        <p>Surgical-Investigation Skill · Generated by Fenrie · 2026-10-13</p>
-        <p style="margin-top:0.3rem;">Stand back. I've got this. 🐺</p>
+        <p>Surgical-Investigation Skill · Generated by Fenrie · 2026-11-15</p>
+        <p style="margin-top:0.3rem;">Stand back. I've got this. <span aria-hidden="true">🐺</span></p>
     </footer>
 
 </div>
 
 <!-- MODAL -->
-<div class="modal-overlay" id="modal">
-    <div class="modal">
-        <button class="modal-close" onclick="closeModal()">&times;</button>
-        <h2>🔍 Request Follow-up Investigation</h2>
-        <p>What would you like Fenrie to investigate further? Be specific — reference a finding number, a file, or describe what you want explored.</p>
+<div class="modal-overlay" id="modal" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" aria-describedby="modal-desc">
+        <button class="modal-close" type="button" aria-label="Close modal" onclick="closeModal()">&times;</button>
+        <h2 id="modal-title"><span aria-hidden="true">🔍</span> Request Follow-up Investigation</h2>
+        <p id="modal-desc">What would you like Fenrie to investigate further? Be specific — reference a finding number, a file, or describe what you want explored.</p>
+        <label for="followup-input" class="sr-only">Follow-up investigation request details</label>
         <textarea id="followup-input" placeholder="e.g. 'Expand on finding #3 — I want to know more about the auth flow issues'"></textarea>
+        <div id="followup-status" class="status-feedback" role="status" aria-live="polite"></div>
         <div class="btn-row">
-            <button class="btn btn-primary" onclick="submitFollowup()">Submit Request</button>
-            <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+            <button class="btn btn-primary" type="button" onclick="submitFollowup()">Submit Request</button>
+            <button class="btn btn-secondary" type="button" onclick="closeModal()">Cancel</button>
         </div>
     </div>
 </div>
 
 <script>
+let lastFocusedElement = null;
+
+function getFocusableElements(container) {
+    return Array.from(container.querySelectorAll(
+        'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'
+    )).filter((el) => !el.hidden && el.offsetParent !== null);
+}
+
+function deliverActionMessage(message, statusEl) {
+    if (window.hermes && typeof window.hermes.send === 'function') {
+        window.hermes.send(message);
+        if (statusEl) statusEl.textContent = 'Sent request to Fenrie.';
+        return;
+    }
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        navigator.clipboard.writeText(message).then(() => {
+            if (statusEl) {
+                statusEl.textContent = 'Copied prompt to clipboard — paste it as a new message to Fenrie.';
+            }
+        }).catch(() => {
+            if (statusEl) statusEl.textContent = message;
+            window.alert('Copy this and send it as a new message:\n\n' + message);
+        });
+        return;
+    }
+    if (statusEl) statusEl.textContent = message;
+    window.alert('Copy this and send it as a new message:\n\n' + message);
+}
+
 function openModal() {
-    document.getElementById('modal').classList.add('active');
+    lastFocusedElement = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const overlay = document.getElementById('modal');
+    overlay.classList.add('active');
+    overlay.setAttribute('aria-hidden', 'false');
+    const statusEl = document.getElementById('followup-status');
+    if (statusEl) statusEl.textContent = '';
     document.getElementById('followup-input').focus();
 }
+
 function closeModal() {
-    document.getElementById('modal').classList.remove('active');
+    const overlay = document.getElementById('modal');
+    if (!overlay.classList.contains('active')) return;
+    overlay.classList.remove('active');
+    overlay.setAttribute('aria-hidden', 'true');
+    if (lastFocusedElement && typeof lastFocusedElement.focus === 'function') {
+        lastFocusedElement.focus();
+    }
+    lastFocusedElement = null;
 }
+
 function submitFollowup() {
-    var query = document.getElementById('followup-input').value.trim();
-    if (!query) return;
+    const input = document.getElementById('followup-input');
+    const query = input.value.trim();
+    const statusEl = document.getElementById('followup-status');
+    if (!query) {
+        if (statusEl) statusEl.textContent = 'Please enter details before submitting.';
+        input.focus();
+        return;
+    }
     closeModal();
-    if (window.hermes && window.hermes.send) {
-        window.hermes.send('Follow-up investigation request: ' + query);
-    } else {
-        alert('Copy this and send it as a new message:\n\n' + query);
-    }
+    deliverActionMessage('Follow-up investigation request: ' + query, document.getElementById('interactive-status'));
 }
+
 function implementFindings() {
-    if (window.hermes && window.hermes.send) {
-        window.hermes.send('IMPLEMENT FINDINGS/RECOMMENDATIONS from the Surgical Investigation Report');
-    } else {
-        alert('Copy this and send it as a new message:\n\nIMPLEMENT FINDINGS/RECOMMENDATIONS from the Surgical Investigation Report');
-    }
+    deliverActionMessage(
+        'IMPLEMENT FINDINGS/RECOMMENDATIONS from the Surgical Investigation Report',
+        document.getElementById('interactive-status')
+    );
 }
-document.getElementById('modal').addEventListener('click', function(e) {
-    if (e.target === this) closeModal();
+
+document.getElementById('modal').addEventListener('click', (e) => {
+    if (e.target === e.currentTarget) closeModal();
 });
-document.addEventListener('keydown', function(e) {
-    if (e.key === 'Escape') closeModal();
+
+document.addEventListener('keydown', (e) => {
+    const overlay = document.getElementById('modal');
+    if (!overlay.classList.contains('active')) return;
+    if (e.key === 'Escape') {
+        e.preventDefault();
+        closeModal();
+        return;
+    }
+    if (e.key === 'Tab') {
+        const dialog = overlay.querySelector('.modal');
+        const focusable = getFocusableElements(dialog);
+        if (focusable.length === 0) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+            e.preventDefault();
+            last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+            e.preventDefault();
+            first.focus();
+        }
+    }
 });
 </script>
 

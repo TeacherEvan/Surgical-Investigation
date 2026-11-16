@@ -19,27 +19,6 @@ Compare what the law requires against what the subject actually publishes. This 
 
 **Pitfall:** Do not treat "not published on the website" as "not compliant." The absence of public display is a transparency gap, not necessarily a compliance failure. The subject may hold valid certificates they simply don't publish. Frame findings as "unverified from public sources" not "non-compliant."
 
-## 4. SA Security Industry — Verification Portals and Resources
-
-For South African private security investigations, these portals are the Tier-1 verification sources:
-
-| Portal | URL | What it verifies | How to use |
-|--------|-----|------------------|------------|
-| PSIRA digital services | `https://digitalservices.psira.co.za/verify-user/4` | PSIRA registration number, grade, category, renewal status | Enter PSIRA No. in the "Verify User" form. Angular SPA — requires manual interaction or browser automation. |
-| PSIRA withdrawn list | `https://www.psira.co.za/index.php/publicity/consumer-awareness` | PSIRA registration status (active/withdrawn) | Download the withdrawn companies list PDF (dated lists, e.g., 31-01-2025). Search by company name or SIRA number. |
-| CIPC company search | `https://www.cipc.co.za/` (search via e-services portal) | CIPC registration number, director names, registered address, company status | Requires free login. Search by company name or registration number. |
-| CIPC via directories | `companies-southafrica.com`, `bizportal.gov.za` | Indirect CIPC data (often incomplete) | Useful for initial screening; not authoritative. Always verify via official CIPC portal. |
-| SAFLII | `https://www.saflii.org/` | Court records (Labour Court, High Court, etc.) | Search by party name. Default judgments are published; contested matters may require direct court inquiry. |
-| HelloPeter | `https://www.hellopeter.com/` | Consumer complaints | Search by company name. Note: unclaimed profiles may have stale or incomplete complaint data. |
-
-**Pitfall — PSIRA portal is an Angular SPA.** The PSIRA digital services portal (`digitalservices.psira.co.za`) is a single-page application that does not respond to `curl` or simple HTTP requests. `web_extract` and `web_search` will not return useful data. Use browser automation (new_tab → fill PSIRA No. → submit) or document the manual verification URL and instruct the user to check it themselves. Do not report "PSIRA verification failed" when the issue is that the portal requires interactive browser use.
-
-**Pitfall — PSIRA withdrawn list name collisions.** The PSIRA withdrawn list publishes entries as "SIRA No. | COMPANY NAME | TRADE NAME | STATUS". A company may appear under a different legal entity name with your target as the trade name (e.g., "APPLIED FLUORINE ENGINEERING (PTY) LTD" with trade name "PLATINUM RISK SOLUTIONS"). This is a name collision, not proof that the target company is withdrawn — it may indicate brand reuse, entity restructuring, or an alias. Always verify via the PSIRA digital services portal using the target's PSIRA registration number before concluding a registration is withdrawn.
-
-**Pitfall — CIPC data behind portal.** CIPC registration details (number, directors, address) are behind a login portal. Public directories (`companies-southafrica.com`, `bizportal.gov.za`) often have incomplete or stale data. A company's CIPC number may not appear on its website, marketing materials, or directory listings. Treat "CIPC number not found" as "not publicly disclosed" — not "not registered." The absence of a CIPC number in public sources is common for SA SMEs and is not a compliance failure.
-
-**Pitfall — Labour Court default judgments are not merits rulings.** A default judgment (e.g., J 3914/18) means the defendant did not appear; it is an uncontested record, not an adjudicated finding of liability. It establishes that a claim was filed and no defence was entered. Do not describe it as "found liable" or "convicted." Frame as: "default judgment entered; defendant did not appear; merits not adjudicated."
-
 ## 2. Industry Transparency Benchmark
 
 Compare the subject against 3-5 peer providers in the same industry and region to establish what is "normal" vs "outlier."
@@ -69,3 +48,24 @@ For OSINT/desk-research investigations, the validated 3-subagent fan-out is:
 Dispatch all three in parallel. Synthesize results into the report's findings, regulatory benchmark section, and industry benchmark section respectively.
 
 **Pitfall:** Do not generate final reports before the subagent verification pass completes. The correct sequence is: (1) dispatch subagents, (2) read results and revise findings, (3) THEN generate all output formats. Reports generated before verification are stale on arrival.
+
+## 4. SA Security Industry — Verification Portals and Resources
+
+For South African private security investigations, these portals are the Tier-1 verification sources:
+
+| Portal | URL | What it verifies | How to use |
+|--------|-----|------------------|------------|
+| PSIRA digital services | `https://digitalservices.psira.co.za/verify-user/4` | PSIRA registration number, grade, category, renewal status | Enter PSIRA No. in the "Verify User" form. Angular SPA — requires manual interaction or browser automation. |
+| PSIRA withdrawn list | `https://www.psira.co.za/index.php/publicity/consumer-awareness` | PSIRA registration status (active/withdrawn) | Download the withdrawn companies list PDF (dated lists, e.g., 31-01-2025). Search by company name or SIRA number. |
+| CIPC company search | `https://www.cipc.co.za/` (search via e-services portal) | CIPC registration number, director names, registered address, company status | Requires free login. Search by company name or registration number. |
+| CIPC via directories | `companies-southafrica.com`, `bizportal.gov.za` | Indirect CIPC data (often incomplete) | Useful for initial screening; not authoritative. Always verify via official CIPC portal. |
+| SAFLII | `https://www.saflii.org/` | Court records (Labour Court, High Court, etc.) | Search by party name. Default judgments are published; contested matters may require direct court inquiry. |
+| HelloPeter | `https://www.hellopeter.com/` | Consumer complaints | Search by company name. Note: unclaimed profiles may have stale or incomplete complaint data. |
+
+**Pitfall — PSIRA portal is an Angular SPA.** The PSIRA digital services portal (`digitalservices.psira.co.za`) is a single-page application that does not respond to `curl` or simple HTTP requests. Basic HTTP extract/search tools will not return useful data. Use browser automation (navigate → fill PSIRA No. → submit) or document the manual verification URL and instruct the user to check it themselves. Do not report "PSIRA verification failed" when the issue is that the portal requires interactive browser use.
+
+**Pitfall — PSIRA withdrawn list name collisions.** The PSIRA withdrawn list publishes entries as "SIRA No. | COMPANY NAME | TRADE NAME | STATUS". A company may appear under a different legal entity name with your target as the trade name (e.g., "APPLIED FLUORINE ENGINEERING (PTY) LTD" with trade name "PLATINUM RISK SOLUTIONS"). This is a name collision, not proof that the target company is withdrawn — it may indicate brand reuse, entity restructuring, or an alias. Always verify via the PSIRA digital services portal using the target's PSIRA registration number before concluding a registration is withdrawn.
+
+**Pitfall — CIPC data behind portal.** CIPC registration details (number, directors, address) are behind a login portal. Public directories (`companies-southafrica.com`, `bizportal.gov.za`) often have incomplete or stale data. A company's CIPC number may not appear on its website, marketing materials, or directory listings. Treat "CIPC number not found" as "not publicly disclosed" — not "not registered." The absence of a CIPC number in public sources is common for SA SMEs and is not a compliance failure.
+
+**Pitfall — Labour Court default judgments are not merits rulings.** A default judgment (e.g., J 3914/18) means the defendant did not appear; it is an uncontested record, not an adjudicated finding of liability. It establishes that a claim was filed and no defence was entered. Do not describe it as "found liable" or "convicted." Frame as: "default judgment entered; defendant did not appear; merits not adjudicated."

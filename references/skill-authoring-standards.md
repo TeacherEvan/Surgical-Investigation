@@ -14,7 +14,7 @@ Every Hermes skill must have these components:
 | `license` | ✅ Yes | MIT or other open license |
 | `platforms` | ✅ Yes | `[linux, macos, windows]` or subset |
 | `tags` | ✅ Yes | At least one tag from Hermes taxonomy |
-| `related_skills` | ✅ Yes | Qualified names (`superpowers:executing-plans`) |
+| `related_skills` | ✅ Yes | Bare portable names (`surgical-orchestration`, `surgical-implementation`) |
 
 ## Frontmatter Rules
 
@@ -23,13 +23,14 @@ Every Hermes skill must have these components:
 name: my-skill
 description: "Use when ..."
 version: 1.0.0
-author: Name
+author: "Primary Author, Collaborator"
 license: MIT
 platforms: [linux, macos, windows]
 metadata:
   hermes:
+    category: software-development
     tags: [tag1, tag2]
-    related_skills: [skill:name, superpowers:name]
+    related_skills: [surgical-orchestration, surgical-implementation]
 ---
 ```
 
@@ -48,9 +49,9 @@ metadata:
 
 ## Skill Size Limits
 
-- SKILL.md: ~100KB max
-- Individual templates: ~50KB max
-- Total skill directory: ~200KB max
+- `SKILL.md`: <= 300 lines and <= 20 KB (keep concise procedures in `SKILL.md`; offload bulky tables/examples to `references/`)
+- Individual templates: <= 50 KB
+- Total skill runtime assets: <= 300 KB
 
 ## Reference Files (Optional)
 
@@ -80,24 +81,19 @@ Every skill should have:
 
 ## Mirrored Installs — the Repo Is the Source of Truth
 
-A skill installed into an agent (Hermes, OpenCode, Gemini CLI, Antigravity) is a
-**copy**. Copies drift, and the drift is invisible: after v1.2.0 was pushed, the
-Hermes install looked correct at the top level but its `docs/` tree was stale, and
-three other installs still ran v1.1.0 with only 1 of 4 templates. Every check
-passed, because nothing compared bytes.
+A skill installed into an agent (Hermes, OpenCode, Antigravity CLI, Gemini CLI, `.gemini/surgical`, Cursor, Copilot CLI, Agents) is a **copy**. Copies drift, and the drift is invisible unless verified by checksum or byte comparison: after an update is merged, stale installs or orphan repo directories quietly remain behind when checks only validate the git checkout.
 
 Rules:
 
 - **Edit the repo, never an install.** A direct install edit is either clobbered by
   the next sync or never reaches the repo at all — and the next session inherits
   the confusion.
-- **Give the repo a `scripts/sync-skill.sh`** with `check` / `sync` / `verify`
-  modes (rsync `--itemize-changes`). `check` and `verify` must be read-only and
-  exit non-zero when stale, so drift fails loudly instead of quietly.
-- **Mirror only skill assets** — `SKILL.md`, `README.md`, `templates/`,
-  `references/`, `docs/`. Exclude repo-only dirs (`.github/`, `tests/`,
-  `scripts/`) and any `_archive*` path: past investigation *outputs* are not skill
-  assets and must not propagate into every install.
+- **Give the repo canonical `scripts/sync-skill.sh`** with `check` (default) / `sync` /
+  `verify` modes, parent + leaf symlink deduplication (`realpath`), and `AGENTS.md` / `LICENSE` parity. `check` and `verify` must be read-only and exit non-zero when stale.
+- **Mirror only skill runtime assets** — `SKILL.md`, `README.md`, `LICENSE`,
+  `AGENTS.md`, `references/`, `templates/`, `schemas/`, `SECURITY_MODEL.md` (and
+  explicit `.sync-include-scripts` runtime code). Never mirror `.github/`,
+  `tests/`, `docs/`, `conform.py`, `sync-skill.sh`, `run-ci-locally.py`, or `_archive*` paths.
 - **Verify with a second mechanism** (`diff -r`, `cmp`, `md5sum`) rather than the
   sync script's own report. A tool's self-report is not evidence.
 - **Back up the installs before the first sync** — `tar czf` every target, because

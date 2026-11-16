@@ -8,6 +8,14 @@
     "actual": "[ACTUAL STATE]",
     "gap": "[STATED VS ACTUAL GAP]"
   },
+  "sbom": {
+    "format": "[CycloneDX|SPDX]",
+    "specVersion": "[1.6|2.3]",
+    "scanner": "[osv-scanner|trivy|syft]",
+    "path": "[SBOM PATH]",
+    "componentCount": 0,
+    "vulnerabilityCount": 0
+  },
   "dependencies": [
     {
       "name": "[DEP NAME]",
@@ -15,7 +23,12 @@
       "latest": "[LATEST VERSION]",
       "status": "[good|warn|bad]",
       "tier": 1,
-      "notes": "[NOTES / CVEs]"
+      "notes": "[NOTES / CVEs]",
+      "cve": "[OPTIONAL CVE OR GHSA ID]",
+      "cvss_v4_vector": "CVSS:4.0/[OPTIONAL VECTOR]",
+      "epss": 0.0,
+      "kev": false,
+      "reachable": true
     }
   ],
   "practices": {
@@ -60,6 +73,20 @@
         "finding": "[DESCRIPTION]",
         "source": "[SOURCE CITATION WITH TIER]"
       }
+    ],
+    "accessibility": [
+      {
+        "status": "[good|warn|bad]",
+        "finding": "[WCAG 2.2 AA DESCRIPTION]",
+        "source": "[SOURCE CITATION WITH TIER]"
+      }
+    ],
+    "observability": [
+      {
+        "status": "[good|warn|bad]",
+        "finding": "[LOGS / METRICS / TRACES DESCRIPTION]",
+        "source": "[SOURCE CITATION WITH TIER]"
+      }
     ]
   },
   "optimality": {
@@ -73,7 +100,7 @@
   },
   "agentFiles": [
     {
-      "type": "[skills|memory|config|docs|kanban|tools]",
+      "type": "[skills|memory|config|docs|kanban|tools|agents-md]",
       "path": "[FILE PATH]",
       "status": "[current|stale|missing]",
       "notes": "[AUDIT NOTES]"

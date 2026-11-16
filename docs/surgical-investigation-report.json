@@ -1,144 +1,162 @@
 {
   "project": "Surgical-Investigation",
-  "timestamp": "2026-10-13T18:27:00Z",
+  "timestamp": "2026-11-15T04:10:00Z",
   "mode": "investigator",
   "strategy": "codebase-first+pattern-driven",
   "mission": {
     "stated": "Deep project investigation with strategy-driven search, multi-format output, and skill composition.",
-    "actual": "Orchestrator skill with 8 search strategies, multi-format templates (HTML, JSON, MD, SARIF), 6 reference guides, and 85 automated tests.",
-    "gap": "Previously claimed multi-format output but only provided report.html in templates/, lacked generated docs/ artifacts, and had missing body sections in CI. All gaps resolved in v1.2.0."
+    "actual": "Orchestrator skill with 8 search strategies, multi-format templates (HTML, JSON Schema 2020-12, MD, SARIF 2.1.0), Investigator/Plan-First/YOLO modes, topical references, canonical family scripts, and automated tests.",
+    "gap": "Upgraded in v1.5.0 to close WCAG 2.2 AA report accessibility gaps, Mermaid v11 + ELK migration, schema parity (agentFiles types + optional accessibility/observability/sbom), canonical conform/sync scripts, and Project-Manager Plan-First workflow."
   },
   "dependencies": [
     {
       "name": "python",
       "version": ">=3.10",
-      "latest": "3.12.7",
+      "latest": "3.13",
       "status": "good",
       "tier": 1,
       "notes": "Core runtime environment"
     },
     {
       "name": "pytest",
-      "version": "8.x",
-      "latest": "8.3.3",
+      "version": "9.2.0",
+      "latest": "9.2.0",
       "status": "good",
       "tier": 1,
-      "notes": "Dev dependency for CI validation"
+      "notes": "Dev dependency for zero-skip CI validation"
     },
     {
       "name": "pyyaml",
-      "version": "6.x",
-      "latest": "6.0.2",
+      "version": "6.0.3",
+      "latest": "6.0.3",
       "status": "good",
       "tier": 1,
-      "notes": "YAML parsing with zero-dependency regex fallback in tests"
+      "notes": "YAML parsing with dependency-free regex fallback in scripts/tests"
     },
     {
-      "name": "mermaid.js",
-      "version": "10.x",
-      "latest": "10.9.1",
+      "name": "jsonschema",
+      "version": "4.26.0",
+      "latest": "4.26.0",
       "status": "good",
       "tier": 1,
-      "notes": "CDN script in HTML report for interactive dark-mode diagram rendering"
+      "notes": "Draft 2020-12 JSON Schema contract validation"
+    },
+    {
+      "name": "mermaid",
+      "version": "11.x",
+      "latest": "11.x",
+      "status": "good",
+      "tier": 1,
+      "notes": "ESM CDN loader registered with @mermaid-js/layout-elk and dark/light sync"
     }
   ],
   "practices": {
     "codeQuality": [
       {
         "status": "good",
-        "finding": "Procedural rules in SKILL.md cleanly separated from deep-dive references in references/.",
-        "source": "SKILL.md & references/skill-authoring-standards.md [Tier 1]"
+        "finding": "Procedural rules in SKILL.md kept concise (<=300 lines, <=20 KB) and decoupled from references/; Python scripts pass ruff and mypy --strict.",
+        "source": "SKILL.md & scripts/ [Tier 1]"
       },
       {
         "status": "good",
-        "finding": "Strict 60-character description limit honored in frontmatter for optimal LLM routing.",
-        "source": "tests/skills/test_surgical_investigation_skill.py [Tier 1]"
+        "finding": "Frontmatter description honors <=60-char routing limit, quoted comma author, software-development category, and bare portable related_skills.",
+        "source": "scripts/conform.py [Tier 1]"
       }
     ],
     "architecture": [
       {
         "status": "good",
-        "finding": "Orchestrator architecture composes with AgentSurgery family skills without duplicating logic.",
+        "finding": "Orchestrator architecture composes with AgentSurgery family skills using bare portable names.",
         "source": "SKILL.md Related Skills [Tier 1]"
       },
       {
         "status": "good",
-        "finding": "Clean directory separation between templates/, references/, tests/, and docs/.",
-        "source": "skill-authoring-standards.md [Tier 1]"
+        "finding": "Clean directory separation across references/, templates/, scripts/, tests/, and docs/ with 8-target mirror sync pruning.",
+        "source": "scripts/sync-skill.sh [Tier 1]"
       }
     ],
     "testing": [
       {
         "status": "good",
-        "finding": "85 comprehensive automated tests passing in 0.02s across Python environments.",
-        "source": "tests/skills/test_surgical_investigation_skill.py [Tier 1]"
-      },
-      {
-        "status": "good",
-        "finding": "Tests cover frontmatter, body structure, all 4 output templates, SARIF validation, and escalation protocols.",
-        "source": "tests/skills/test_surgical_investigation_skill.py [Tier 1]"
+        "finding": "Automated pytest suite validates frontmatter, body sections, 4 output templates, SARIF 2.1.0, Draft 2020-12 schema contracts, sync targets, and WCAG rules.",
+        "source": "tests/ [Tier 1]"
       }
     ],
     "security": [
       {
         "status": "good",
-        "finding": "Zero hardcoded credentials, API keys, or machine-local absolute paths.",
-        "source": "test_no_machine_local_paths [Tier 1]"
-      },
-      {
-        "status": "good",
-        "finding": "External service authorization reference provides comprehensive debugging rules for bot auth.",
-        "source": "references/external-service-auth.md [Tier 1]"
+        "finding": "Zero hardcoded credentials, API keys, or machine-local absolute paths; report schema supports SBOM, CVSS v4.0, EPSS, CISA KEV, and reachability.",
+        "source": "templates/report.schema.json [Tier 1]"
       }
     ],
     "performance": [
       {
         "status": "good",
-        "finding": "Sub-millisecond regex parsing and bounded file sizes (<100KB per file) ensure zero latency impact on agent.",
-        "source": "SKILL.md size checks & CI benchmarks [Tier 1]"
+        "finding": "Single-pass regex parsing, bounded markdown sizes, and search budgets minimize token and CPU overhead.",
+        "source": "SKILL.md & scripts/ [Tier 1]"
       }
     ],
     "documentation": [
       {
         "status": "good",
-        "finding": "README.md, SKILL.md, and reference files are 100% synchronized with accurate test badges and file trees.",
-        "source": "README.md & SKILL.md [Tier 1]"
+        "finding": "README.md, AGENTS.md, SKILL.md, and reference guides stay synchronized and verified against disk paths.",
+        "source": "scripts/conform.py [Tier 1]"
+      }
+    ],
+    "accessibility": [
+      {
+        "status": "good",
+        "finding": "HTML templates and reports implement WCAG 2.2 AA contrast (>=4.5:1 composited), scroll-margin-top, 44x44 modal close targets, ARIA dialog focus trapping, and prefers-reduced-motion / forced-colors rules.",
+        "source": "templates/report.html & W3C WCAG 2.2 [Tier 1]"
+      }
+    ],
+    "observability": [
+      {
+        "status": "good",
+        "finding": "run-ci-locally.py executes all workflow checks without aborting on first error, and SARIF results point cleanly to file URIs.",
+        "source": "scripts/run-ci-locally.py & OASIS SARIF 2.1.0 [Tier 1]"
       }
     ]
   },
   "optimality": {
-    "algorithm": "Regex-assisted frontmatter extraction with graceful PyYAML delegation.",
-    "complexity": "O(N) single-pass scans over text files.",
-    "resources": "Minimal memory footprint (<10MB), bounded disk footprint (<200KB total repository size).",
+    "algorithm": "Dual-path YAML frontmatter extraction with regex fallback plus realpath parent/leaf symlink deduplication.",
+    "complexity": "O(N) single-pass scans over skill files and mirror directories.",
+    "resources": "Negligible memory footprint (<10MB); CDN ESM Mermaid + ELK requires no frontend bundler.",
     "alternatives": [
-      "Considered full AST parser for skill procedures, but determined declarative markdown inspection is faster, more robust, and less brittle."
+      "Declarative markdown procedure rules plus JSON Schema 2020-12 contracts preferred over rigid DSL compilers for LLM adaptability and strict validation."
     ],
-    "scalability": "Scales efficiently to any target project size by utilizing search budgets and cache TTLs."
+    "scalability": "Scales across arbitrary target projects via per-strategy search budgets, tier-weighted cache TTLs, and proportional output gates."
   },
   "agentFiles": [
     {
       "type": "skills",
       "path": "SKILL.md",
       "status": "current",
-      "notes": "Version 1.2.0 with all standard Hermes sections"
+      "notes": "Version 1.5.0 with Investigator, Plan-First (Step 8c), and YOLO modes"
     },
     {
-      "type": "references",
+      "type": "docs",
       "path": "references/",
       "status": "current",
-      "notes": "6 active topical reference files"
+      "notes": "Topical reference guides including scope/subagents and authoring standards"
     },
     {
-      "type": "templates",
+      "type": "tools",
       "path": "templates/",
       "status": "current",
-      "notes": "4 output templates (HTML, JSON, MD, SARIF)"
+      "notes": "4 output templates (HTML, JSON, MD, SARIF) and Draft 2020-12 report.schema.json"
     },
     {
-      "type": "tests",
-      "path": "tests/skills/test_surgical_investigation_skill.py",
+      "type": "tools",
+      "path": "tests/",
       "status": "current",
-      "notes": "85 passing tests"
+      "notes": "Skill, script, schema parity, and WCAG report automated test suites"
+    },
+    {
+      "type": "agents-md",
+      "path": "AGENTS.md",
+      "status": "current",
+      "notes": "Repository conventions, test commands, and mirror sync policy"
     }
   ],
   "externalResearch": [
@@ -147,16 +165,16 @@
       "query": "OASIS SARIF 2.1.0 schema specification github code scanning",
       "source": "OASIS Standard & GitHub Code Scanning Docs",
       "tier": 1,
-      "finding": "GitHub Code Scanning requires ruleId, message.text, physicalLocation.artifactLocation.uri, and valid rule descriptors.",
+      "finding": "GitHub Code Scanning requires ruleId, message.text, physicalLocation.artifactLocation.uri pointing to files, and valid rule descriptors.",
       "url": "https://docs.oasis-open.org/sarif/sarif/v2.1.0/os/sarif-v2.1.0-os.html"
     },
     {
       "strategy": "pattern-driven",
-      "query": "NousResearch hermes agent skill structure standards",
-      "source": "NousResearch Hermes Agent Ecosystem",
+      "query": "W3C WCAG 2.2 AA contrast target size focus obscured",
+      "source": "W3C WCAG 2.2 Specification",
       "tier": 1,
-      "finding": "Skills must strictly obey 60-character description limit and provide clean topical references under ~200 lines.",
-      "url": "https://github.com/nousresearch/hermes-agent"
+      "finding": "SC 1.4.3 requires >=4.5:1 composited contrast, SC 2.4.11 requires scroll-margin-top under sticky headers, and SC 2.5.8 governs pointer target sizing.",
+      "url": "https://www.w3.org/TR/WCAG22/"
     }
   ],
   "recommendations": [

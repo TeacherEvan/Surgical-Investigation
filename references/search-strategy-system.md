@@ -14,7 +14,7 @@ Consolidated decision tables and rules for Step 0.5 (Strategy Selection), Step 0
 | `rule-id-driven` | Specific linter/type-checker rule IDs and configs | Rule documentation, plugin source, config examples | `tool + plugin + rule-id` |
 | `cve-driven` | Dependency vulnerability databases | OSV.dev, GitHub Advisory, NVD, vendor security pages | `package@version` (from Step 3) |
 | `pattern-driven` | Architecture patterns, prior art, RFCs | Technical blogs, conference talks, RFCs, prior art | `pattern + domain + constraints` |
-| `community-pulse` | Current consensus, community recommendations | Reddit, HN, dev.to, Twitter/X, Discord | `"topic" + "2024/2025" + "recommended"` |
+| `community-pulse` | Current consensus, community recommendations | Reddit, HN, dev.to, Discord | `"topic" + "<current-year>" + "recommended"` |
 | `full-sweep` | All above (parallel subagents) | All sources | Broad per domain |
 
 **Combine with `+`**: e.g., `codebase-first+error-driven`, `targeted-docs+cve-driven`
@@ -87,32 +87,30 @@ Weight findings by tier. Surface tier in output: `"Finding: X [Tier 1: ESLint do
 
 Surgical-Investigation orchestrates; delegates to specialized skills.
 
-| Strategy | Primary Skill(s) |
+| Strategy | Primary Skill(s) / Tools |
 |----------|-----------------|
-| `codebase-first` | `code-review-and-quality` |
-| `targeted-docs` | `grounded-citations`, `parallel-cli` |
-| `error-driven` | `systematic-debugging` |
-| `rule-id-driven` | `code-review-and-quality` |
-| `cve-driven` | `surgical-implementation` (dep audit) |
-| `pattern-driven` | `surgical-orchestration`, `parallel-cli` |
-| `community-pulse` | `competitor-news-monitor`, `parallel-cli` |
+| `codebase-first` | `surgical-audit` |
+| `targeted-docs` | `surgical-audit`, official vendor documentation |
+| `error-driven` | `surgical-audit`, `surgical-implementation` |
+| `rule-id-driven` | `surgical-audit`, `plastic-surgery` |
+| `cve-driven` | `surgical-implementation`, `osv-scanner` |
+| `pattern-driven` | `surgical-orchestration`, `surgical-building` |
+| `community-pulse` | Community triage across primary release notes and forums |
 | `full-sweep` | All of the above (orchestrated) |
 
-**AgentSurgery Family (always available for composition):**
+**AgentSurgery Family (portable bare `related_skills`):**
 - `surgical-orchestration` — multi-agent orchestration (Steps 3, 7)
 - `surgical-implementation` — plan-driven pipeline (Step 3 dep audit, Step 8b build)
 - `surgical-hermesdothealth` — `.hermes` folder health (Step 6 agent files audit)
-
-**Core Skills (always relevant):**
-- `superpowers:executing-plans`
-- `superpowers:verification-before-completion`
-- `superpowers:systematic-debugging`
+- `surgical-audit` — deep verification & compliance audits (Steps 4, 9)
+- `surgical-building` — physical/3D/spatial implementation follow-up
+- `plastic-surgery` — 2D/3D visual UI polish & WCAG follow-up
 
 ---
 
 ## Output Format Specifications (Step 7.5)
 
-### JSON Schema
+### JSON Schema (Draft 2020-12: `templates/report.schema.json`)
 ```json
 {
   "project": "string",
@@ -120,10 +118,14 @@ Surgical-Investigation orchestrates; delegates to specialized skills.
   "mode": "investigator|project-manager",
   "strategy": "string",
   "mission": { "stated": "", "actual": "", "gap": "" },
-  "dependencies": [{ "name": "", "version": "", "latest": "", "status": "", "tier": 0 }],
-  "practices": { "codeQuality": [], "architecture": [], "testing": [], "security": [], "performance": [], "documentation": [] },
+  "sbom": { "format": "CycloneDX|SPDX", "specVersion": "", "scanner": "", "path": "", "componentCount": 0, "vulnerabilityCount": 0 },
+  "dependencies": [{ "name": "", "version": "", "latest": "", "status": "", "tier": 0, "cvss_v4_vector": "CVSS:4.0/...", "epss": 0.0, "kev": false, "reachable": true }],
+  "practices": {
+    "codeQuality": [], "architecture": [], "testing": [], "security": [], "performance": [], "documentation": [],
+    "accessibility": [], "observability": []
+  },
   "optimality": { "algorithm": "", "complexity": "", "resources": "", "alternatives": [], "scalability": "" },
-  "agentFiles": [],
+  "agentFiles": [{ "type": "skills|memory|config|docs|kanban|tools|agents-md", "path": "", "status": "current|stale|missing" }],
   "externalResearch": [{ "strategy": "", "query": "", "source": "", "tier": 0, "finding": "", "url": "" }],
   "recommendations": [{ "priority": "high|medium|low", "title": "", "why": "", "what": "", "effort": "", "source": "" }],
   "diagrams": { "backend": "", "frontend": "", "research": "", "entire": "" }
