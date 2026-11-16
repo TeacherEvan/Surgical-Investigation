@@ -7,7 +7,7 @@ Consolidated decision tables and rules for Step 0.5 (Strategy Selection), Step 0
 ## Strategy Definitions
 
 | Strategy | Description | Primary Sources | Query Construction |
-|----------|-------------|-----------------|-------------------|
+| ---------- | ------------- | ----------------- | ------------------- |
 | `codebase-first` | Search local files only; external only if code points outward | Local (grep, AST, config, logs) | Derived from findings in Steps 3-6 |
 | `targeted-docs` | Official docs, GitHub issues for specific library/feature | Official docs, GitHub repo/issues, migration guides | `library + feature + version` |
 | `error-driven` | Exact error messages, stack traces, known issues | Stack Overflow, GitHub Issues, library issue tracker | Exact error text + framework + version |
@@ -27,7 +27,7 @@ Consolidated decision tables and rules for Step 0.5 (Strategy Selection), Step 0
 Infer strategy from user's natural language — confirm before proceeding.
 
 | User Language Pattern | Inferred Strategy |
-|-----------------------|-------------------|
+| ----------------------- | ------------------- |
 | "ESLint/ruff/TS errors", "lint errors", "rule complaints" | `rule-id-driven` |
 | "CVE", "vulnerable dependencies", "security audit deps" | `cve-driven` |
 | "slow build", "performance", "bottleneck", "timeout" | `error-driven` + `pattern-driven` |
@@ -44,7 +44,7 @@ Infer strategy from user's natural language — confirm before proceeding.
 Prevent runaway subagent calls. Stop when budget exhausted — synthesize what you have.
 
 | Strategy | Max Subagents | Max Sources | Time Budget |
-|----------|---------------|-------------|-------------|
+| ---------- | --------------- | ------------- | ------------- |
 | `codebase-first` | 2 | N/A (local) | 60s |
 | `targeted-docs` | 3 | 5 | 90s |
 | `error-driven` | 3 | 5 | 90s |
@@ -61,7 +61,7 @@ Prevent runaway subagent calls. Stop when budget exhausted — synthesize what y
 Weight findings by tier. Surface tier in output: `"Finding: X [Tier 1: ESLint docs]"`
 
 | Tier | Weight | Sources |
-|------|--------|---------|
+| ------ | -------- | --------- |
 | 1 | 1.0 | Official docs, vendor advisories, RFCs, language specs |
 | 2 | 0.8 | GitHub issues (official repo), Stack Overflow accepted answers, conference talks |
 | 3 | 0.6 | Technical blogs (known authors), GitHub discussions, vendor blogs |
@@ -73,7 +73,7 @@ Weight findings by tier. Surface tier in output: `"Finding: X [Tier 1: ESLint do
 ## Incremental Investigation Cache (Step 0.7)
 
 | Parameter | Value |
-|-----------|-------|
+| ----------- | ------- |
 | Cache location | `docs/external-research/.cache/<strategy>/<query-hash>.json` |
 | Cache key | strategy + normalized query + project fingerprint (package.json hash, etc.) |
 | TTL Tier 1/2 | 7 days |
@@ -88,7 +88,7 @@ Weight findings by tier. Surface tier in output: `"Finding: X [Tier 1: ESLint do
 Surgical-Investigation orchestrates; delegates to specialized skills.
 
 | Strategy | Primary Skill(s) / Tools |
-|----------|-----------------|
+| ---------- | ----------------- |
 | `codebase-first` | `surgical-audit` |
 | `targeted-docs` | `surgical-audit`, official vendor documentation |
 | `error-driven` | `surgical-audit`, `surgical-implementation` |
@@ -99,6 +99,7 @@ Surgical-Investigation orchestrates; delegates to specialized skills.
 | `full-sweep` | All of the above (orchestrated) |
 
 **AgentSurgery Family (portable bare `related_skills`):**
+
 - `surgical-orchestration` — multi-agent orchestration (Steps 3, 7)
 - `surgical-implementation` — plan-driven pipeline (Step 3 dep audit, Step 8b build)
 - `surgical-hermesdothealth` — `.hermes` folder health (Step 6 agent files audit)
@@ -111,6 +112,7 @@ Surgical-Investigation orchestrates; delegates to specialized skills.
 ## Output Format Specifications (Step 7.5)
 
 ### JSON Schema (Draft 2020-12: `templates/report.schema.json`)
+
 ```json
 {
   "project": "string",
@@ -133,12 +135,15 @@ Surgical-Investigation orchestrates; delegates to specialized skills.
 ```
 
 ### SARIF
+
 Follows standard SARIF 2.1.0 schema — compatible with GitHub Code Scanning, VS Code, and static analysis tooling.
 
 ### Markdown
+
 Human-readable summary with same data structure as JSON, rendered as sections.
 
 ### HTML (Default)
+
 Interactive report with Mermaid diagrams, sticky navigation, follow-up request modal, IMPLEMENT button.
 
 All formats contain the same data; HTML adds interactivity.
@@ -149,7 +154,7 @@ All formats contain the same data; HTML adds interactivity.
 
 Trigger when user request is purely informational ("search for X").
 
-```
+```text
 🐺 This looks like a search request, not a full investigation.
 Want me to:
   1. Quick Search — Targeted search per strategy above, return findings only
@@ -164,7 +169,7 @@ Quick Search runs Step 0.5 → Step 7 only. Returns synthesized findings. No rep
 
 After Step 7 initial results, before committing to Steps 8a/8b:
 
-```
+```text
 🐺 Initial search complete. Before proceeding:
   1. Continue → Full investigation (report or build)
   2. Deeper on finding #N — Re-search with expanded budget
@@ -180,7 +185,7 @@ After Step 7 initial results, before committing to Steps 8a/8b:
 When comparing two or more distinct systems/options, decompose with mirrored subagents per option plus shared foundation:
 
 | Subagent | Domain Focus | Sources |
-|----------|--------------|---------|
+| ---------- | -------------- | --------- |
 | 1A. Option A Official | Authority sources for Option A | Gov A portals, statutes, official docs |
 | 1B. Option B Official | Authority sources for Option B | Gov B portals, statutes, official docs |
 | 2A. Option A Policy | Recent changes in Option A | Gov A announcements, legal blogs |

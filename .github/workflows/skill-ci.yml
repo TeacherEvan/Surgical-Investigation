@@ -46,7 +46,8 @@ jobs:
           ruff check --no-cache --select E,W,F,I,B,UP,SIM,C901 \
             scripts/ tests/
           ruff format --check --no-cache scripts/ tests/
-          mypy --strict --cache-dir /tmp/mypy_cache scripts/
+          mypy --strict --ignore-missing-imports --explicit-package-bases \
+            --cache-dir /tmp/mypy_cache scripts/ tests/
 
       - name: Check templates and schemas
         run: |
@@ -57,6 +58,7 @@ jobs:
           done
           check-jsonschema --check-metaschema templates/report.schema.json
           check-jsonschema --schemafile templates/report.schema.json \
+            templates/report.json \
             tests/fixtures/report.example.json \
             docs/surgical-investigation-report.json
 

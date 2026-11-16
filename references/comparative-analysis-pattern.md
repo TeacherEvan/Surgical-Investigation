@@ -8,7 +8,7 @@ Used when the investigation is a comparative decision analysis between two or mo
 
 For comparative analyses, the scope template includes:
 
-```
+```markdown
 ## Investigation Scope — Comparative
 
 Options:         [Option A, Option B, Option C, Fallback D, ...]
@@ -23,7 +23,9 @@ Strategy:        [full-sweep with comparative decomposition]
 ## Subagent Decomposition (Step 7)
 
 ### For 2 Options (A vs B)
+
 Use the Comparative Analysis Decomposition from search-strategy-system.md:
+
 - 1A/1B: Official requirements per option (parallel)
 - 2A/2B: Policy changes per option (parallel)
 - 3: Community intelligence for both (shared)
@@ -32,7 +34,9 @@ Use the Comparative Analysis Decomposition from search-strategy-system.md:
 - 6: Risk & cross-border (shared)
 
 ### For 3+ Options (Multi-Country/Multi-Pathway)
+
 Group options into 2-3 subagents by domain overlap:
+
 - Subagent 1: Country/Option Group A official requirements
 - Subagent 2: Country/Option Group B official requirements
 - Subagent 3: Community intelligence (all options, shared sources)
@@ -49,7 +53,9 @@ Convergent settlement (housing, banking, tax) researched once.
 ## HTML Report Structure (Step 8a)
 
 ### Tabbed Comparison Tables
+
 Implement tabbed interface in HTML report for side-by-side pathway comparison:
+
 - Tab 1: Option A pathways table
 - Tab 2: Option B pathways table
 - Tab 3: Option C pathways table
@@ -58,7 +64,9 @@ Implement tabbed interface in HTML report for side-by-side pathway comparison:
 - Tab N+1: Side-by-side quantitative comparison (salary, cost, QoL, timeline)
 
 ### Unified Decision Tree (backend-architecture.mmd)
+
 Single decision tree with subgraphs per option:
+
 ```mermaid
 graph TB
     Start([Start: Profile]) --> A{Option A Eligible?}
@@ -87,7 +95,9 @@ graph TB
 ```
 
 ### Parallel Timeline (frontend-architecture.mmd)
+
 Gantt chart with shared foundation section, option-specific sections, convergent settlement section:
+
 ```mermaid
 gantt
     section Shared Foundation
@@ -107,14 +117,18 @@ gantt
 ```
 
 ### Combined Risk Matrix (research-findings.mmd)
+
 Single quadrant chart with colour-coded prefixes:
+
 - "Option A: Risk description" [likelihood, impact]
 - "Option B: Risk description" [likelihood, impact]
 - "Option C: Risk description" [likelihood, impact]
 - "Shared: Risk description" [likelihood, impact]
 
 ### Dependency Graph (entire-project.mmd)
+
 Shared prerequisites → divergent option tracks → convergent settlement:
+
 ```mermaid
 graph LR
     Shared[Shared Prereqs] --> OptA[Option A Track]
@@ -132,6 +146,7 @@ graph LR
 ## Recommendation Format (Step 8a, Section 7)
 
 For comparative analyses, recommendations include:
+
 - **Primary recommendation**: Which option to pursue, with weighted score rationale
 - **Conditional branches**: "If X, then Option A; if Y, then Option B; if Z, then Option C"
 - **Fallback triggers**: "If primary fails at milestone M, activate Option D"
@@ -143,6 +158,7 @@ For comparative analyses, recommendations include:
 ## Mermaid Diagram Templates
 
 See mermaid-best-practices.md for:
+
 - Comparative Decision Tree template
 - Parallel Timeline with Shared Foundation template
 - Colour coding: Option A = green, Option B = blue, Option C = purple, Shared = grey, Fallback = orange, Critical = red

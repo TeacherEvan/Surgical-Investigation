@@ -11,7 +11,7 @@ checked against a primary source; the URL is the citation, and the tier follows
 ## 1. Vulnerability & dependency evidence
 
 | Concept | Current standard (verified) | What to change in the procedure |
-|---|---|---|
+| --- | --- | --- |
 | Severity | **CVSS v4.0** — Base / Threat / Environmental / Supplemental metric groups | Record the **vector string**, not just the score. CVSS is severity, not risk; do not rank by it alone. [Tier 1: FIRST] |
 | Exploit likelihood | **EPSS** — daily 0–1 probability of exploitation within 30 days, plus percentile | Pair every CVE with its EPSS score + percentile. Treat it as a daily-changing signal. [Tier 1: first.org/epss] |
 | Confirmed exploitation | **CISA KEV** catalogue | Any KEV hit is an immediate P0 regardless of CVSS. KEV covers ~0.5% of CVEs — absence is not safety. [Tier 1: cisa.gov/known-exploited-vulnerabilities-catalog] |
@@ -26,7 +26,7 @@ checked against a primary source; the URL is the citation, and the tier follows
 ## 2. Code & architecture evidence
 
 | Concept | Current practice | What to change |
-|---|---|---|
+| --- | --- | --- |
 | Structural search | AST-aware search (`ast-grep`, tree-sitter, Semgrep, CodeQL) | `grep` cannot prove absence. If a finding is "no input validation anywhere", it must come from an AST/rule query, not a text search. |
 | Contract integrity | **JSON Schema 2020-12** (`$schema`, `unevaluatedProperties`) | Validate the report JSON against a shipped schema before claiming the pipeline output is machine-readable. |
 | API contracts | OpenAPI 3.1 (JSON Schema 2020-12 aligned) | When recommending an endpoint, give the OpenAPI fragment, not prose. |
@@ -35,7 +35,7 @@ checked against a primary source; the URL is the citation, and the tier follows
 ## 3. Accessibility & interface (Step 4 "Documentation/UX" and any HTML artefact)
 
 | Concept | Current standard | What to change |
-|---|---|---|
+| --- | --- | --- |
 | Conformance target | **WCAG 2.2** (W3C Recommendation, 5 Oct 2023) | Audit against 2.2, not 2.1. Report which SC fails, by number. |
 | Target size | **2.5.8 Target Size (Minimum), AA — 24×24 CSS px** (or the spacing exception) | Any report/dashboard control smaller than 24 px without spacing is a finding. |
 | Focus visibility | **2.4.11 Focus Not Obscured (AA)**, **2.4.13 Focus Appearance (AAA)** | Sticky headers/footers hiding the focused control are 2.4.11 failures. |
@@ -46,7 +46,7 @@ checked against a primary source; the URL is the citation, and the tier follows
 ## 4. Diagrams (Step 8a)
 
 | Concept | Current practice | What to change |
-|---|---|---|
+| --- | --- | --- |
 | Renderer | **Mermaid 11.x** (v11.0.0 released 2024-08-23; `architecture-beta` from 11.1.0) | Pin `mermaid@11` in the template. v10 syntax is a subset; v11 adds the types below. |
 | Architecture diagram | **`architecture-beta`** — `group`/`service`/`edge`/`junction`, cloud + CI/CD oriented | Use it for `backend-architecture.mmd`; keep `graph`/`flowchart` for process flows. |
 | Accessibility | **`accTitle:` + `accDescr:`** on every diagram (single-line or `{ }` block) | Mermaid emits `<title>`/`<desc>` + `aria-labelledby`/`aria-describedby` from these. A diagram without them is an a11y defect in the report itself. |
@@ -56,7 +56,7 @@ checked against a primary source; the URL is the citation, and the tier follows
 ## 5. Agent-facing context (Step 6)
 
 | Concept | Current standard | What to change |
-|---|---|---|
+| --- | --- | --- |
 | Project instructions | **AGENTS.md** — open format, 60k+ repos, stewarded by the Agentic AI Foundation (Linux Foundation, Dec 2025) | Audit for `AGENTS.md` at the root and nested per-package; nearest file wins. A repo with agent tooling and no `AGENTS.md` is a Step 6 finding. |
 | Tool integration | **MCP**, revision **2025-11-25** (previous stable 2025-06-18) | When recommending a data source, prefer "MCP server if one exists, REST/JSON API otherwise, scrape last". |
 | Doc discovery | `llms.txt` / `llms-full.txt` | Check for it before scraping a docs site. |
@@ -64,7 +64,7 @@ checked against a primary source; the URL is the citation, and the tier follows
 ## 6. Evidence & delivery
 
 | Concept | Current practice | What to change |
-|---|---|---|
+| --- | --- | --- |
 | Report interchange | **SARIF 2.1.0 + Errata 01** (published OASIS standard) | Keep 2.1.0. **SARIF 2.2 is CSD01 (09 Oct 2026), public comment only** — do not emit 2.2 yet. [Tier 1: docs.oasis-open.org/sarif; oasis-open.org 2026-10-20 announcement] |
 | Code scanning | GitHub `upload-sarif` (CodeQL action v3) accepts 2.1.0 | Give the workflow step in the recommendation when CI integration is proposed. |
 | Decisions | **ADR** (Nygard format: Title / Status / Context / Decision / Consequences) in `docs/adr/NNNN-*.md` | Every high-priority recommendation becomes an ADR stub with the alternatives considered. |
@@ -73,17 +73,17 @@ checked against a primary source; the URL is the citation, and the tier follows
 
 ## Citations
 
-- Mermaid accessibility (`accTitle`/`accDescr`): https://mermaid.ai/open-source/config/accessibility.html — Tier 1
-- Mermaid `architecture-beta` (v11.1.0+): https://mermaid.ai/open-source/syntax/architecture.html — Tier 1
-- Mermaid v11.0.0 release: https://github.com/mermaid-js/mermaid/releases/tag/v11.0.0 — Tier 2
-- SARIF 2.1.0 + Errata 01: https://docs.oasis-open.org/sarif/sarif/v2.1.0/sarif-v2.1.0.html — Tier 1
-- SARIF 2.2 CSD01 public comment (ends 18 Nov 2026): https://www.oasis-open.org/2026/10/20/invitation-to-comment-on-static-analysis-results-interchange-format-sarif-version-2-2-csd01-ends-18-november-2026/ — Tier 1
-- CISA KEV: https://www.cisa.gov/known-exploited-vulnerabilities-catalog — Tier 1
-- EPSS: https://www.first.org/epss/ — Tier 1
-- CVSS v4.0 metric groups: https://blog.purplewasp.com/cvss-is-not-risk-vulnerability-prioritisation/ — Tier 3 (explains v4 groups; spec itself is FIRST)
-- CycloneDX / SPDX minimums (BSI TR-03183-2 v2.1.0, 2025-08-20): https://www.bsi.bund.de/.../BSI-TR-03183-2_v2_1_0.pdf — Tier 1
-- osv-scanner releases (v2.7.0): https://github.com/google/osv-scanner/releases — Tier 2
-- MCP specification revisions: https://modelcontextprotocol.io/specification/2025-11-25/changelog — Tier 1
-- AGENTS.md: https://agents.md/ — Tier 1
-- Agentic AI Foundation announcement (MCP, goose, AGENTS.md): https://www.linuxfoundation.org/press/linux-foundation-announces-the-formation-of-the-agentic-ai-foundation — Tier 1
-- WCAG 2.2 (5 Oct 2023), incl. 2.5.8 / 2.4.11 / 2.4.13: https://www.w3.org/TR/WCAG22/ — Tier 1
+- Mermaid accessibility (`accTitle`/`accDescr`): <https://mermaid.ai/open-source/config/accessibility.html> — Tier 1
+- Mermaid `architecture-beta` (v11.1.0+): <https://mermaid.ai/open-source/syntax/architecture.html> — Tier 1
+- Mermaid v11.0.0 release: <https://github.com/mermaid-js/mermaid/releases/tag/v11.0.0> — Tier 2
+- SARIF 2.1.0 + Errata 01: <https://docs.oasis-open.org/sarif/sarif/v2.1.0/sarif-v2.1.0.html> — Tier 1
+- SARIF 2.2 CSD01 public comment (ends 18 Nov 2026): <https://www.oasis-open.org/2026/10/20/invitation-to-comment-on-static-analysis-results-interchange-format-sarif-version-2-2-csd01-ends-18-november-2026/> — Tier 1
+- CISA KEV: <https://www.cisa.gov/known-exploited-vulnerabilities-catalog> — Tier 1
+- EPSS: <https://www.first.org/epss/> — Tier 1
+- CVSS v4.0 metric groups: <https://blog.purplewasp.com/cvss-is-not-risk-vulnerability-prioritisation/> — Tier 3 (explains v4 groups; spec itself is FIRST)
+- CycloneDX / SPDX minimums (BSI TR-03183-2 v2.1.0, 2025-08-20): <https://www.bsi.bund.de/.../BSI-TR-03183-2_v2_1_0.pdf> — Tier 1
+- osv-scanner releases (v2.7.0): <https://github.com/google/osv-scanner/releases> — Tier 2
+- MCP specification revisions: <https://modelcontextprotocol.io/specification/2025-11-25/changelog> — Tier 1
+- AGENTS.md: <https://agents.md/> — Tier 1
+- Agentic AI Foundation announcement (MCP, goose, AGENTS.md): <https://www.linuxfoundation.org/press/linux-foundation-announces-the-formation-of-the-agentic-ai-foundation> — Tier 1
+- WCAG 2.2 (5 Oct 2023), incl. 2.5.8 / 2.4.11 / 2.4.13: <https://www.w3.org/TR/WCAG22/> — Tier 1

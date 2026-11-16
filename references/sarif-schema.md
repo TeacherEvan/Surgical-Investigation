@@ -90,7 +90,7 @@ Used when generating SARIF output from surgical-investigation (Step 7.5, SARIF f
 ## Mapping Investigation Output to SARIF
 
 | Investigation Section | SARIF `ruleId` | Source |
-|----------------------|----------------|--------|
+| ---------------------- | ---------------- | -------- |
 | Dependency Audit (Step 3) | `DEPENDENCY-AUDIT` | Dependency versions, security status |
 | Best Practices (Step 4) | `PRACTICE-REVIEW` | Code quality, architecture, testing, security, docs |
 | Implementation Optimality (Step 5) | `OPTIMALITY-REVIEW` | Algorithm, complexity, resources, scalability |
@@ -103,7 +103,7 @@ Used when generating SARIF output from surgical-investigation (Step 7.5, SARIF f
 SARIF `level` (optional) or custom property `priority`:
 
 | Investigation Priority | SARIF `level` | SARIF Property `priority` |
-|----------------------|---------------|---------------------------|
+| ---------------------- | --------------- | --------------------------- |
 | High | `error` | `high` |
 | Medium | `warning` | `medium` |
 | Low | `note` | `low` |

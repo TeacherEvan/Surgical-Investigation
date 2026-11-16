@@ -59,7 +59,7 @@ Label each finding as `good`, `warn`, or `bad` with file/line evidence:
 ## Recording Findings
 
 | Finding Type | Location |
-|---|---|
+| --- | --- |
 | Investigation notes | `docs/investigation-notes/` |
 | Mermaid diagrams | `docs/backend-architecture.mmd`, `docs/frontend-architecture.mmd`, `docs/research-findings.mmd`, `docs/entire-project.mmd` |
 | Reports | `docs/surgical-investigation-report.{html,json,md,sarif}` |

@@ -1,7 +1,7 @@
 {
   "project": "[PROJECT NAME]",
   "timestamp": "[DATE]",
-  "mode": "[MODE: investigator|project-manager]",
+  "mode": "investigator",
   "strategy": "[SEARCH STRATEGY: codebase-first|targeted-docs|error-driven|rule-id-driven|cve-driven|pattern-driven|community-pulse|full-sweep|combo]",
   "mission": {
     "stated": "[STATED PURPOSE]",
@@ -9,7 +9,7 @@
     "gap": "[STATED VS ACTUAL GAP]"
   },
   "sbom": {
-    "format": "[CycloneDX|SPDX]",
+    "format": "CycloneDX",
     "specVersion": "[1.6|2.3]",
     "scanner": "[osv-scanner|trivy|syft]",
     "path": "[SBOM PATH]",
@@ -21,7 +21,7 @@
       "name": "[DEP NAME]",
       "version": "[CURRENT VERSION]",
       "latest": "[LATEST VERSION]",
-      "status": "[good|warn|bad]",
+      "status": "good",
       "tier": 1,
       "notes": "[NOTES / CVEs]",
       "cve": "[OPTIONAL CVE OR GHSA ID]",
@@ -34,56 +34,56 @@
   "practices": {
     "codeQuality": [
       {
-        "status": "[good|warn|bad]",
+        "status": "good",
         "finding": "[DESCRIPTION]",
         "source": "[SOURCE CITATION WITH TIER]"
       }
     ],
     "architecture": [
       {
-        "status": "[good|warn|bad]",
+        "status": "good",
         "finding": "[DESCRIPTION]",
         "source": "[SOURCE CITATION WITH TIER]"
       }
     ],
     "testing": [
       {
-        "status": "[good|warn|bad]",
+        "status": "good",
         "finding": "[DESCRIPTION]",
         "source": "[SOURCE CITATION WITH TIER]"
       }
     ],
     "security": [
       {
-        "status": "[good|warn|bad]",
+        "status": "good",
         "finding": "[DESCRIPTION]",
         "source": "[SOURCE CITATION WITH TIER]"
       }
     ],
     "performance": [
       {
-        "status": "[good|warn|bad]",
+        "status": "good",
         "finding": "[DESCRIPTION]",
         "source": "[SOURCE CITATION WITH TIER]"
       }
     ],
     "documentation": [
       {
-        "status": "[good|warn|bad]",
+        "status": "good",
         "finding": "[DESCRIPTION]",
         "source": "[SOURCE CITATION WITH TIER]"
       }
     ],
     "accessibility": [
       {
-        "status": "[good|warn|bad]",
+        "status": "good",
         "finding": "[WCAG 2.2 AA DESCRIPTION]",
         "source": "[SOURCE CITATION WITH TIER]"
       }
     ],
     "observability": [
       {
-        "status": "[good|warn|bad]",
+        "status": "good",
         "finding": "[LOGS / METRICS / TRACES DESCRIPTION]",
         "source": "[SOURCE CITATION WITH TIER]"
       }
@@ -100,9 +100,9 @@
   },
   "agentFiles": [
     {
-      "type": "[skills|memory|config|docs|kanban|tools|agents-md]",
+      "type": "skills",
       "path": "[FILE PATH]",
-      "status": "[current|stale|missing]",
+      "status": "current",
       "notes": "[AUDIT NOTES]"
     }
   ],
@@ -118,7 +118,7 @@
   ],
   "recommendations": [
     {
-      "priority": "[high|medium|low]",
+      "priority": "high",
       "title": "[RECOMMENDATION TITLE — ACTIONABLE & CONCRETE]",
       "why": "[WHY IT MATTERS]",
       "what": "[WHAT EXACTLY TO BUILD/CHANGE]",

@@ -9,7 +9,7 @@ examples that use removed or renamed directives.
 
 **Every diagram must open with both accessibility directives:**
 
-```
+```mermaid
 flowchart TB
     accTitle: Backend request path
     accDescr: Browser to API to database, with a cache between API and database.
@@ -22,7 +22,7 @@ itself, not a cosmetic omission. `accDescr { … }` supports multi-line descript
 
 **Architecture diagrams use the dedicated type** (`architecture-beta`, v11.1+):
 
-```
+```mermaid
 architecture-beta
     accTitle: Service topology
     accDescr: Three services behind one gateway, sharing a queue.
@@ -75,15 +75,16 @@ This improves readability and keeps the Entire-Project diagram manageable.
 ## Edge Styles
 
 | Style | Use |
-|-------|-----|
+| ------- | ----- |
 | `-->` (default) | Normal flow |
 | `-.->` | Optional/dependent flow |
 | `==>` | Strong dependency |
-| `-.->|with label` | Labeled dependency |
+| `-.->` with `\|label\|` | Labeled dependency |
 
 ## Color Coding
 
 Use fill colors for categories (optional but recommended):
+
 - Skill steps: `fill:#f9f,stroke:#333` (pink/purple)
 - References: `fill:#bbf,stroke:#333` (blue)
 - Output formats: `fill:#bfb,stroke:#333` (green)
@@ -92,6 +93,7 @@ Use fill colors for categories (optional but recommended):
 ## Common Patterns for This Skill
 
 **Pipeline:**
+
 ```mermaid
 graph TB
     accTitle: Linear Investigation Pipeline
@@ -101,6 +103,7 @@ graph TB
 ```
 
 **Parallel (Full-Sweep):**
+
 ```mermaid
 graph TB
     accTitle: Full-Sweep Strategy Fan-Out
@@ -112,6 +115,7 @@ graph TB
 ```
 
 **Orchestration (Skill Composition):**
+
 ```mermaid
 graph TB
     accTitle: Skill Composition Graph
@@ -122,6 +126,7 @@ graph TB
 ```
 
 **Comparative Decision Tree (Country A vs Country B):**
+
 ```mermaid
 graph TB
     accTitle: Comparative Decision Tree
@@ -162,6 +167,7 @@ Score × Weight}
 ```
 
 **Parallel Timeline with Shared Foundation:**
+
 ```mermaid
 gantt
     accTitle: Comparative Timeline Example
@@ -188,10 +194,12 @@ gantt
 ## Testing Diagrams
 
 Always verify Mermaid 11 + `@mermaid-js/layout-elk` rendering before committing:
+
 - Load the generated HTML report in headless Chromium/Brave or Mermaid Live and check console logs for 0 parse/layout errors
 - Confirm `<svg>` elements emit `<title>` and `<desc>` from `accTitle` / `accDescr`
 - Confirm all node references exist in the diagram and stay within <=50 nodes
 
 If a diagram fails to render:
+
 - The HTML report will show a placeholder message
 - The report remains usable (diagrams are decorative, not functional)

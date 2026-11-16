@@ -32,7 +32,7 @@ Deep project investigation with three modes: **Investigator** (analyze and gener
 ## Quick Reference
 
 | Step | Action |
-|------|--------|
+| ------ | -------- |
 | 0 | Mode Selection — Prompt First: Investigator, Project-Manager (YOLO), or Plan-First |
 | 0.5 | Search Strategy Selection — pick from 8 strategies or `+` combination |
 | 0.7 | Incremental Investigation Cache — check `docs/external-research/.cache/` & RFC 9111 |
@@ -91,6 +91,7 @@ Check `docs/external-research/.cache/<strategy>/<query-hash>.json` keyed by `sha
 ### Step 7: External Source Investigation & Step 7.5: Output Formats
 
 Execute searches in priority order: MCP server -> JSON/REST API (`OSV`, `deps.dev`, GitHub) -> `llms.txt` / official extract -> headless browser fallback. Cite URLs/paths and stop on diminishing returns.
+
 - **Quick Search Mode:** For purely informational queries ("search for X"), offer `1. Quick Search` (Step 0.5 -> Step 7 only, findings without report/build) vs `2. Full Investigation`.
 - **Interactive Refinement:** After Step 7, let the user continue, deepen finding `#N`, exclude a source type, switch strategy, or export findings only.
 - **Step 7.5 Output Formats:** HTML (`templates/report.html`, default), JSON (`templates/report.json` validated against Draft 2020-12 `templates/report.schema.json`), Markdown (`templates/report.md`), and SARIF 2.1.0 (`templates/report.sarif`, `references/sarif-schema.md`; do not emit SARIF 2.2 CSD01 yet).
@@ -125,6 +126,7 @@ Save notes/reports/diagrams/cache under `docs/` and dispatch parallel subagents 
 ## "Best You Can Do" Escalation Protocol
 
 When challenged ("Is this the best you can do?", "Can you do better?"), execute all four pillars without defensiveness:
+
 1. **Subagent Depth** — Spawn parallel multi-strategy retrievals with uniform envelopes, exhaust Tier budgets, and include a **revision log** (changed / confirmed / withdrawn).
 2. **Multi-Format Output Expansion** — Emit and schema-validate all 4 deliverables (`.html`, `.json`, `.md`, `.sarif`) plus all 4 accessible Mermaid diagrams.
 3. **External Verification (Tier 1-2)** — Ground every standard with its pinned version from `references/modern-standards.md` (e.g., WCAG 2.2 SC 2.5.8, CVSS v4.0, SARIF 2.1.0, Mermaid 11).

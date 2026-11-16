@@ -7,7 +7,7 @@
     <title>Surgical Investigation Report — Surgical-Investigation</title>
     <script type="module">
     import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
-    import elkLayouts from 'https://cdn.jsdelivr.net/npm/@mermaid-js/layout-elk@0/dist/mermaid-layout-elk.esm.min.mjs';
+    import elkLayouts from 'https://cdn.jsdelivr.net/npm/@mermaid-js/layout-elk@1/dist/mermaid-layout-elk.esm.min.mjs';
 
     mermaid.registerLayoutLoaders(elkLayouts);
     const isLight = window.matchMedia('(prefers-color-scheme: light)').matches;
@@ -47,7 +47,7 @@
     });
     const renderDiagrams = () => {
         if (document.querySelector('.mermaid')) {
-            void mermaid.run({ querySelector: '.mermaid' });
+            mermaid.run({ querySelector: '.mermaid' }).then(() => { window.__mermaidDone = true; });
         }
     };
     if (document.readyState === 'loading') {
@@ -248,6 +248,7 @@
             border-collapse: collapse;
             margin: 1rem 0;
             font-size: 0.9rem;
+            font-variant-numeric: tabular-nums;
         }
         th {
             text-align: left;

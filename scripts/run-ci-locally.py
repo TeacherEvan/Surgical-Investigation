@@ -11,6 +11,7 @@ Exit 0 = every step passed, 1 = one or more steps failed.
 
 from __future__ import annotations
 
+import importlib
 import importlib.util
 import json
 import os
@@ -56,6 +57,7 @@ def _tool_environment_ready() -> bool:
         return False
     check = subprocess.run(
         [str(pytest_py), "-c", "import yaml, jsonschema"],
+        check=False,
         capture_output=True,
         text=True,
     )
@@ -65,9 +67,9 @@ def _tool_environment_ready() -> bool:
 def _load_yaml(text: str) -> dict[str, Any]:
     """Load workflow YAML via active Python or the pytest interpreter."""
     try:
-        import yaml  # type: ignore[import-untyped]
+        yaml_mod = importlib.import_module("yaml")
 
-        loaded: dict[str, Any] = yaml.safe_load(text)
+        loaded: dict[str, Any] = yaml_mod.safe_load(text)
         return loaded
     except ImportError:
         pytest_py = _pytest_python()
@@ -78,6 +80,7 @@ def _load_yaml(text: str) -> dict[str, Any]:
             )
             out = subprocess.run(
                 [str(pytest_py), "-c", script],
+                check=False,
                 input=text,
                 capture_output=True,
                 text=True,
@@ -96,14 +99,32 @@ def _run_step(index: int, step: dict[str, Any], tools_ready: bool) -> bool:
         return True
 
     run_script = str(step["run"])
-    if "pip install" in run_script and tools_ready:
-        print(f"  [skip] {index:2}. {name}  (tools ready on PATH; skipped pip install)")
+    if ("pip install" in run_script or "apt-get install" in run_script) and tools_ready:
+        print(f"  [skip] {index:2}. {name}  (tools ready; skipped package install)")
         return True
+
+    run_script = run_script.replace("python3 -m pytest", "pytest").replace(
+        "python -m pytest", "pytest"
+    )
+    env = os.environ.copy()
+    extra_bins = [
+        os.path.expanduser("~/.local/bin"),
+        os.path.expanduser("~/.npm-global/bin"),
+        "/home/linuxbrew/.linuxbrew/bin",
+    ]
+    current_path = env.get("PATH", "")
+    path_parts = [p for p in current_path.split(os.pathsep) if p]
+    for bin_dir in reversed(extra_bins):
+        if os.path.isdir(bin_dir) and bin_dir not in path_parts:
+            path_parts.insert(0, bin_dir)
+    env["PATH"] = os.pathsep.join(path_parts)
+    env["PYTHONDONTWRITEBYTECODE"] = "1"
 
     proc = subprocess.run(
         ["bash", "-eo", "pipefail", "-c", run_script],
+        check=False,
         cwd=REPO,
-        env=os.environ.copy(),
+        env=env,
         capture_output=True,
         text=True,
     )
@@ -137,12 +158,13 @@ def main() -> int:
         print("pyyaml missing — activate a venv with pyyaml", file=sys.stderr)
         return 1
 
-    steps: list[dict[str, Any]] = wf["jobs"]["validate"]["steps"]
+    job_name, job_cfg = next(iter(wf["jobs"].items()))
+    steps: list[dict[str, Any]] = job_cfg["steps"]
     tools_ready = _tool_environment_ready()
 
     print(f"workflow : {WORKFLOW.relative_to(REPO)}")
     print(f"python   : {sys.executable}")
-    print(f"job      : validate ({len(steps)} steps)\n")
+    print(f"job      : {job_name} ({len(steps)} steps)\n")
 
     failed = sum(
         0 if _run_step(i, step, tools_ready) else 1 for i, step in enumerate(steps, 1)
@@ -152,7 +174,7 @@ def main() -> int:
     if failed:
         print(f"CI would FAIL — {failed} step(s) failed.")
         return 1
-    print("CI would PASS — all validate steps succeeded locally.")
+    print(f"CI would PASS — all {job_name} steps succeeded locally.")
     return 0
 
 

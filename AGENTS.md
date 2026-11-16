@@ -30,7 +30,7 @@ When changing `templates/report.html` or `docs/surgical-investigation-report.htm
 ## Mirrored vs Repo-Only Boundaries
 
 | Asset | Mirrored to 8 Agent Homes | Repo-Only | Notes |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | `SKILL.md`, `README.md`, `LICENSE`, `AGENTS.md` | Yes | — | Core runtime contract & docs |
 | `references/`, `templates/` | Yes | — | Guides, HTML/JSON/MD/SARIF templates & schema |
 | `scripts/{conform.py,run-ci-locally.py,sync-skill.sh}` | — | Yes | Validation, local CI, and mirror tooling |

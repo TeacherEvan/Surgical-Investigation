@@ -5,7 +5,7 @@ When writing recommendations for the surgical-investigation report (Step 8a, sec
 ## Required elements per recommendation
 
 | Element | What it is | Example |
-|---------|-----------|---------|
+| --------- | ----------- | --------- |
 | What | The feature/change | Add a bulk-export endpoint |
 | Why | Why it matters | Would unblock multi-pool diversification |
 | How (technical) | Implementation detail | `POST /api/v1/batch/export` accepts array of IDs |

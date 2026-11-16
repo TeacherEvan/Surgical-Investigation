@@ -44,6 +44,8 @@ metadata:
 class TestConformCanonicalRepo(unittest.TestCase):
     """Verify the canonical copy passes self-digest and repo checks."""
 
+    conform: ModuleType
+
     @classmethod
     def setUpClass(cls) -> None:
         cls.conform = _load_conform()
@@ -60,6 +62,8 @@ class TestConformCanonicalRepo(unittest.TestCase):
 
 class TestConformBehavior(unittest.TestCase):
     """Verify negative and edge-case validation rules in conform.py."""
+
+    conform: ModuleType
 
     @classmethod
     def setUpClass(cls) -> None:

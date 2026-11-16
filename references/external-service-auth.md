@@ -5,7 +5,7 @@ When an external service (Telegram bot, Slack app, Discord bot, GitHub App, etc.
 ## Authorization Layers (Check ALL — They Can Conflict)
 
 | Source | Location | What It Controls |
-|--------|----------|-------------------|
+| -------- | ---------- | ------------------- |
 | Config YAML | `~/.hermes/config.yaml` — `platforms.<service>.allow_from` / `.group_allow_from` | Per-adapter allowlist (DM / group / channel) |
 | Env Override | `.env` — `<SERVICE>_ALLOWED_USERS` / `<SERVICE>_ALLOWED_CHANNELS` | Overrides YAML; must include numeric IDs |
 | Global Gateway | `.env` / config — `GATEWAY_ALLOWED_USERS` / `GATEWAY_ALLOW_ALL_USERS` | Global gateway allowlist / allow-all flag |
@@ -23,7 +23,7 @@ When an external service (Telegram bot, Slack app, Discord bot, GitHub App, etc.
 ## Common Service-Specific Checks
 
 | Service | Token Format | Auth Env Var | Common Pitfall |
-|---------|-------------|--------------|----------------|
+| --------- | ------------- | -------------- | ---------------- |
 | Telegram | `123456:ABC-DEF...` | `TELEGRAM_ALLOWED_USERS` | Webhook set instead of long-polling; privacy mode on |
 | Slack | `xoxb-...` / `xapp-...` | `SLACK_ALLOWED_USERS` | App not installed to workspace; wrong signing secret |
 | Discord | `Bot MTIz...` | `DISCORD_ALLOWED_USERS` | Missing `message_content` intent; wrong bot user ID |

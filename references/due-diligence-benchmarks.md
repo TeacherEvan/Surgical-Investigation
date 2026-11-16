@@ -7,12 +7,14 @@ When investigating a company, person, or service provider (OSINT/desk research),
 Compare what the law requires against what the subject actually publishes. This surfaces compliance gaps that are invisible in a simple "is it registered?" check.
 
 **Procedure:**
+
 1. Identify the applicable regulatory framework for the subject's industry (e.g., PSIRA Act for SA security, CIPC for SA companies, Firearms Control Act for armed services, POPIA for privacy).
 2. For each requirement, document: what the law requires (with section reference), what the subject publishes, and the source tier.
 3. Produce a comparison table: Requirement | Law requires | Subject publishes | Source.
 4. Flag any requirement where the subject publishes nothing or only a generic label (e.g., "Privacy Policy" without POPIA s.18 content).
 
 **Common regulatory frameworks by domain:**
+
 - SA private security: PSIRA Act 56 of 2001 (registration, grades, categories, renewal), Companies Act 71 of 2008 (CIPC number on communications), Firearms Control Act 60 of 2000 (competency + per-firearm licence + institutional licence), POPIA Act 4 of 2013 (s.17 PAIA manual, s.18 notification, s.19 safeguards).
 - General SA company: CIPC registration, annual returns, director filings, tax compliance (SARS).
 - General: industry body membership, SETA registration, professional licensing.
@@ -24,12 +26,14 @@ Compare what the law requires against what the subject actually publishes. This 
 Compare the subject against 3-5 peer providers in the same industry and region to establish what is "normal" vs "outlier."
 
 **Procedure:**
+
 1. Select peers: same industry, same region, similar size. Include both large (established) and medium (comparable) providers.
 2. For each peer, check the same transparency elements: CIPC number, regulatory registration number, physical address, director names, privacy/POPIA notice, client references, named testimonials.
 3. Produce a comparison table: Element | Provider A | Provider B | ... | Subject.
 4. State a conclusion: which gaps are industry-norm (not worth flagging as red flags) and which are genuine outliers (worth flagging).
 
 **Key insight from SA security industry (Oct 2026):**
+
 - Physical address + regulatory registration are the most consistently disclosed (all publish address; 2 of 5 publish registration numbers).
 - CIPC numbers, director names, POPIA/PAIA notices are rarely published (only 1 of 5 discloses CIPC numbers via PAIA manual).
 - Client references and named testimonials are universally absent — industry norm due to confidentiality of security arrangements.
@@ -54,7 +58,7 @@ Dispatch all three in parallel. Synthesize results into the report's findings, r
 For South African private security investigations, these portals are the Tier-1 verification sources:
 
 | Portal | URL | What it verifies | How to use |
-|--------|-----|------------------|------------|
+| -------- | ----- | ------------------ | ------------ |
 | PSIRA digital services | `https://digitalservices.psira.co.za/verify-user/4` | PSIRA registration number, grade, category, renewal status | Enter PSIRA No. in the "Verify User" form. Angular SPA — requires manual interaction or browser automation. |
 | PSIRA withdrawn list | `https://www.psira.co.za/index.php/publicity/consumer-awareness` | PSIRA registration status (active/withdrawn) | Download the withdrawn companies list PDF (dated lists, e.g., 31-01-2025). Search by company name or SIRA number. |
 | CIPC company search | `https://www.cipc.co.za/` (search via e-services portal) | CIPC registration number, director names, registered address, company status | Requires free login. Search by company name or registration number. |

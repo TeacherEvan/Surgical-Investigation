@@ -43,7 +43,7 @@ Invoked when you ask to "plan first" or "investigate, then plan": completes Step
 ## Search Strategies
 
 | Strategy | Description | Best For | Budget (subagents/sources/time) |
-|----------|-------------|----------|--------------------------------|
+| ---------- | ------------- | ---------- | -------------------------------- |
 | `codebase-first` | Local files only; external only if code points outward | Finding usage, tracing logic | 2 / N/A / 60s |
 | `targeted-docs` | Official docs, GitHub issues for specific library/feature | "How to implement X with Y" | 3 / 5 / 90s |
 | `error-driven` | Exact error messages, stack traces, known issues | Debugging specific failures | 3 / 5 / 90s |
@@ -60,7 +60,7 @@ Invoked when you ask to "plan first" or "investigate, then plan": completes Step
 Surgical-Investigation is the **orchestrator** — it composes with bare portable AgentSurgery family skills rather than duplicating their logic:
 
 | Skill | Role in Investigation |
-|---|---|
+| --- | --- |
 | `surgical-orchestration` | Parallel subagent dispatch & envelope merging (Steps 3, 7) |
 | `surgical-implementation` | Dependency remediation & Project-Manager execution (Steps 3, 8b) |
 | `surgical-hermesdothealth` | `.hermes` workspace & runtime health audit (Step 6) |
@@ -91,7 +91,7 @@ bash scripts/sync-skill.sh verify   # byte-compare each install; exits 1 on mism
 Default targets (relative to `$HOME`, symlink-deduped via `realpath` on parent and leaf paths; override with `SKILL_TARGETS=a:b:c`):
 
 | Target | Agent |
-|---|---|
+| --- | --- |
 | `.hermes/skills/surgical-investigation` | Hermes (primary) |
 | `.config/opencode/skills/surgical-investigation` | OpenCode |
 | `.gemini/antigravity-cli/skills/surgical-investigation` | Antigravity CLI |
