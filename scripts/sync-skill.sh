@@ -74,37 +74,6 @@ if [ -z "$SKILL_NAME" ]; then
   SKILL_NAME="$(basename "$REPO_DIR")"
 fi
 
-# --- install targets (all 8 roots, relative to $HOME) --------------------------
-if [ -n "${SKILL_TARGETS:-}" ]; then
-  IFS=':' read -r -a TARGETS <<< "$SKILL_TARGETS"
-else
-  TARGETS=()
-  shopt -s nullglob
-  for cand in "$HOME/.hermes/skills/$SKILL_NAME" "$HOME"/.hermes/skills/*/"$SKILL_NAME"; do
-    rel_hermes="${cand#"$HOME/.hermes/skills/"}"
-    case "$rel_hermes" in
-      .*) continue ;;
-    esac
-    if [ -d "$cand" ] || [ -L "$cand" ]; then
-      TARGETS+=("${cand#"$HOME"/}")
-    fi
-  done
-  shopt -u nullglob
-  if [ "${#TARGETS[@]}" -eq 0 ]; then
-    TARGETS=(".hermes/skills/$SKILL_NAME")
-  fi
-
-  TARGETS+=(
-    ".config/opencode/skills/$SKILL_NAME"               # OpenCode
-    ".gemini/antigravity-cli/skills/$SKILL_NAME"        # Antigravity CLI
-    ".gemini/skills/$SKILL_NAME"                        # Gemini CLI
-    ".gemini/surgical/$SKILL_NAME"                      # Gemini CLI (bundle)
-    ".cursor/skills/$SKILL_NAME"                        # Cursor
-    ".copilot/skills/$SKILL_NAME"                       # Copilot
-    ".agents/skills/$SKILL_NAME"                        # Agents
-  )
-fi
-
 # --- de-duplicate by real path (both parent and leaf symlinks) -----------------
 resolve_target() {
   local full="$HOME/$1" parent base real_parent
@@ -127,6 +96,43 @@ resolve_target() {
     printf '%s/%s\n' "$parent" "$base"
   fi
 }
+
+# --- install targets (all 8 roots, relative to $HOME) --------------------------
+if [ -n "${SKILL_TARGETS:-}" ]; then
+  IFS=':' read -r -a TARGETS <<< "$SKILL_TARGETS"
+else
+  TARGETS=()
+  shopt -s nullglob
+  for cand in "$HOME/.hermes/skills/$SKILL_NAME" "$HOME"/.hermes/skills/*/"$SKILL_NAME"; do
+    rel_hermes="${cand#"$HOME/.hermes/skills/"}"
+    case "$rel_hermes" in
+      .*) continue ;;
+    esac
+    if [ -d "$cand" ] || [ -L "$cand" ]; then
+      TARGETS+=("${cand#"$HOME"/}")
+    fi
+  done
+  shopt -u nullglob
+  if [ "${#TARGETS[@]}" -eq 0 ]; then
+    TARGETS=(".hermes/skills/$SKILL_NAME")
+  fi
+
+  opencode_target=".config/opencode/skills/$SKILL_NAME"
+  if [ "$(resolve_target ".config/opencode/skills")" = "$(resolve_target ".hermes/skills")" ]; then
+    hermes_sub="${TARGETS[0]#".hermes/skills/"}"
+    opencode_target=".config/opencode/skills/$hermes_sub"
+  fi
+
+  TARGETS+=(
+    "$opencode_target"                                  # OpenCode
+    ".gemini/antigravity-cli/skills/$SKILL_NAME"        # Antigravity CLI
+    ".gemini/skills/$SKILL_NAME"                        # Gemini CLI
+    ".gemini/surgical/$SKILL_NAME"                      # Gemini CLI (bundle)
+    ".cursor/skills/$SKILL_NAME"                        # Cursor
+    ".copilot/skills/$SKILL_NAME"                       # Copilot
+    ".agents/skills/$SKILL_NAME"                        # Agents
+  )
+fi
 
 UNIQUE=()
 SEEN_REAL=()
@@ -370,6 +376,18 @@ changed=0
 dirty=0
 missing=0
 failed=0
+
+legacy_cursor="$HOME/.cursor/skills/surgical-HermesDotHealth"
+if [ -z "${SKILL_TARGETS:-}" ] && { [ -e "$legacy_cursor" ] || [ -L "$legacy_cursor" ]; }; then
+  if [ "$MODE" = sync ]; then
+    rm -rf "$legacy_cursor"
+    printf '[PRUNE] removed legacy CamelCase .cursor/skills/surgical-HermesDotHealth\n'
+    changed=$((changed + 1))
+  elif [ "$MODE" = check ] || [ "$MODE" = verify ]; then
+    printf '[STALE] legacy CamelCase install present: .cursor/skills/surgical-HermesDotHealth\n'
+    dirty=$((dirty + 1))
+  fi
+fi
 
 for rel in "${TARGETS[@]}"; do
   dest="$HOME/$rel"
