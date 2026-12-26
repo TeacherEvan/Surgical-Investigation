@@ -13,7 +13,7 @@ Used when generating SARIF output from surgical-investigation (Step 7.5, SARIF f
       "tool": {
         "driver": {
           "name": "Surgical-Investigation",
-          "version": "1.5.0",
+          "version": "1.6.0",
           "rules": [
             {
               "id": "DEPENDENCY-AUDIT",
@@ -80,7 +80,7 @@ Used when generating SARIF output from surgical-investigation (Step 7.5, SARIF f
 ## Key Concepts
 
 - `tool.driver.name`: Skill name (`Surgical-Investigation`)
-- `tool.driver.version`: Skill version (`1.5.0`)
+- `tool.driver.version`: Skill version (`1.6.0`)
 - `tool.driver.rules`: Each investigation category = one rule
 - `results[].ruleId`: References a rule from `rules[]`
 - `results[].message.text`: Human-readable finding

@@ -755,7 +755,7 @@ class TestReportSchemaContract(unittest.TestCase):
             sarif = json.loads(sarif_path.read_text(encoding="utf-8"))
             self.assertEqual(sarif.get("version"), "2.1.0")
             run = sarif["runs"][0]
-            self.assertEqual(run["tool"]["driver"]["version"], "1.5.0")
+            self.assertEqual(run["tool"]["driver"]["version"], "1.6.0")
             for result in run.get("results", []):
                 for loc in result.get("locations", []):
                     uri = loc["physicalLocation"]["artifactLocation"]["uri"]

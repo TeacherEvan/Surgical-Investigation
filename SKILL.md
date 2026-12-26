@@ -1,7 +1,7 @@
 ---
 name: surgical-investigation
 description: "Use when investigating: strategy search, multi-output."
-version: 1.5.0
+version: 1.6.0
 author: "TeacherEvan, Fenrie (Lea's AI wolf), Hermes Agent"
 license: MIT
 platforms: [linux, macos, windows]
@@ -88,7 +88,9 @@ Check `docs/external-research/.cache/<strategy>/<query-hash>.json` keyed by `sha
 - **Step 5: Implementation Optimality Check** — Evaluate algorithm fit, Big-O complexity hotspots, memory/CPU/I/O footprint, stronger alternatives, and 10x scalability with Tier 1–2 citations.
 - **Step 6: Agent Files and Documentation Audit** — Run a **dual-agent conflict check** (`ps aux | grep -E 'opencode|antigravity|agy|cursor'`) and surface branch/server/MCP collisions in Step 2; verify skills (`version:` bumps, paths), `~/.hermes/memories/`, configs, `README.md`, `AGENTS.md` accuracy, kanban state, and device notes.
 
-### Step 7: External Source Investigation & Step 7.5: Output Formats
+### Step 7: External Source Investigation
+
+Added 2026-11-27: price-performance and investment-analysis sub-modes per session learning. & Step 7.5: Output Formats
 
 Execute searches in priority order: MCP server -> JSON/REST API (`OSV`, `deps.dev`, GitHub) -> `llms.txt` / official extract -> headless browser fallback. Cite URLs/paths and stop on diminishing returns.
 
@@ -137,6 +139,10 @@ When challenged ("Is this the best you can do?", "Can you do better?"), execute 
 - **Verify recommended tools aren't sunset.** Confirm active status from Tier 1 vendor changelogs/status pages before recommending.
 - **Merge parallel sweeps cleanly.** Combine peer findings into one canonical document with corrections verified by re-measurement — never trust unverified claims.
 - **Prove feasibility requests with code.** For "can we do X?" or "what makes Y easier?", build a minimal exercised proof (tested on a failing case too) alongside findings.
+- **Render Mermaid offline with mmdc, not a browser screenshot.** `npx -y @mermaid-js/mermaid-cli@11 -p <config.json> -i diagram.mmd -o diagram.svg` with a puppeteer config that sets a unique `userDataDir` plus the local Chromium `executablePath`; headless `--screenshot` of a report that loads Mermaid from a CDN can hang indefinitely. Validate HTML structure with `html.parser` and render both standalone `.mmd` files and inline `<pre class="mermaid">` blocks.
+- **Snap-confined Chromium cannot read mmdc's hidden npx path.** If mmdc fails with `net::ERR_ACCESS_DENIED at file:///.../.npm/_npx/.../mermaid-cli/dist/index.html`, copy that npx `node_modules` tree to a non-hidden directory, run its `src/cli.js` directly with `node`, and keep the puppeteer `userDataDir` outside hidden dirs. Adding `--allow-file-access-from-files` does not fix snap confinement.
+- **Adapt survey mode instead of emitting empty code sections.** For news/OSINT surveys with no codebase, keep the HTML/JSON/MD + 4 accessible diagrams, drop SBOM/dependency/SARIF fields, and convert feature recommendations into concrete next checks with source URLs, acceptance criteria and a metric. State the omitted formats explicitly rather than inventing code findings.
+- **Watch nested f-string interpolation when generating HTML.** Building a report with an outer f-string plus `"".join(...)` concatenations silently emits literal text where cards/diagrams should be. Assert on generated counts (cards, diagram blocks, nav anchors) after writing — an `html.parser` pass alone will not catch it.
 
 ## Skill Structure & Related Skills
 

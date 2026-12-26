@@ -2,7 +2,7 @@
 
 ## Purpose & Contract
 
-`Surgical-Investigation` (`surgical-investigation` v1.5.0) is an orchestrator skill for deep codebase and technical system audits across three modes: **Investigator** (interactive HTML + JSON + Markdown + SARIF 2.1.0 reports + 4 Mermaid v11 diagrams), **Project-Manager YOLO** (direct build + verification), and **Project-Manager Plan-First** (phased plan awaiting approval).
+`Surgical-Investigation` (`surgical-investigation` v1.6.0) is an orchestrator skill for deep codebase and technical system audits across three modes: **Investigator** (interactive HTML + JSON + Markdown + SARIF 2.1.0 reports + 4 Mermaid v11 diagrams), **Project-Manager YOLO** (direct build + verification), and **Project-Manager Plan-First** (phased plan awaiting approval).
 
 This git repository is the **canonical source of truth**. Installed agent homes are synced copies; never edit files inside `~/.hermes/skills/...` or any other mirror directory directly.
 
