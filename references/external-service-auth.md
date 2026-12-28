@@ -14,7 +14,7 @@ When an external service (Telegram bot, Slack app, Discord bot, GitHub App, etc.
 ## Key Rules
 
 1. **Env overrides YAML** — `<SERVICE>_ALLOWED_USERS` in `.env` takes precedence over `config.yaml` for that service.
-2. **Numeric IDs required** — The user's numeric ID (Telegram: `7480895493`, Slack: `U123ABC`, Discord: `123456789012345678`) must appear in BOTH the env allowlist (if set) AND the YAML allowlist (if using YAML-only auth).
+2. **Numeric IDs required** — The user's numeric ID (Telegram: `1234567890`, Slack: `U123ABC`, Discord: `123456789012345678`) must appear in BOTH the env allowlist (if set) AND the YAML allowlist (if using YAML-only auth).
 3. **Bot identity ≠ User identity** — `<SERVICE>_ID` / `<SERVICE>_BOT_USERNAME` in `.env` is the bot's handle, not a user identity. Verify the correct bot token matches the bot the user messages.
 4. **Zero updates = Silent block** — A service that connects (valid token, commands registered) but gets zero events over 10+ minutes of healthy polling/long-polling usually means: wrong bot identity, webhook intercepting updates, or authorization blocking silently before dispatch.
 5. **Token format verification** — Bot tokens often have format `<numeric>:<secret>` or `xoxb-...` / `xapp-...`. A broken split across lines (required to avoid secret-redaction masking) must be verified with raw byte inspection, not just `cat`.

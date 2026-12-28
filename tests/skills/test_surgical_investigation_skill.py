@@ -277,8 +277,22 @@ class TestBodyStructure(unittest.TestCase):
         )
 
     def test_no_machine_local_paths(self) -> None:
-        local = re.findall(r"/home/leandi-duplessis/", self.body)
-        self.assertEqual(len(local), 0, f"Body contains machine-local paths: {local}")
+        pattern = re.compile(r"/(?:home|Users)/(?!<user>|linuxbrew\b)[A-Za-z0-9._-]+/")
+        targets: list[pathlib.Path] = [
+            SKILL_PATH,
+            REPO_ROOT / "README.md",
+            AGENTS_MD_PATH,
+            *sorted(REFERENCES_DIR.glob("*.md")),
+            *sorted(p for p in TEMPLATES_DIR.iterdir() if p.is_file()),
+            *sorted(DOCS_DIR.rglob("*.md")),
+            *sorted((REPO_ROOT / "tests").rglob("*.py")),
+        ]
+        hits: list[str] = []
+        for path in targets:
+            text = path.read_text(encoding="utf-8")
+            for match in pattern.findall(text):
+                hits.append(f"{path.relative_to(REPO_ROOT)}: {match}")
+        self.assertEqual(hits, [], f"Repo contains machine-local paths: {hits}")
 
     def test_stand_first_instruction(self) -> None:
         lower = self.body.lower()

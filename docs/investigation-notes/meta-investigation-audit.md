@@ -8,7 +8,7 @@
 ---
 
 ## Step 1: Scope Definition
-- Target: `/home/leandi-duplessis/github/workspaces/Surgical-Investigation`
+- Target: `<repo-root>/Surgical-Investigation`
 - Stated Mission: Deep project investigation with strategy-driven search, multi-format output, and skill composition.
 - Deliverables: HTML, JSON, Markdown, and SARIF reports + 4 Mermaid architecture diagrams.
 - Scope Boundaries: All skill files (`SKILL.md`, `README.md`, `references/`, `templates/`, `tests/`, `.github/`).
