@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import importlib.util
 import pathlib
+import re
 import shutil
 import tempfile
 import unittest
@@ -19,26 +20,6 @@ def _load_conform() -> ModuleType:
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod
-
-
-VALID_SKILL_TEMPLATE = """---
-name: sample-skill
-description: "Use when testing skill conformance rules."
-version: 1.0.0
-author: "TeacherEvan, Fenrie"
-license: MIT
-platforms: [linux, macos, windows]
-metadata:
-  hermes:
-    category: software-development
-    tags: [testing]
-    related_skills: {related}
----
-
-# Sample Skill
-
-{body}
-"""
 
 
 class TestConformCanonicalRepo(unittest.TestCase):
@@ -152,6 +133,69 @@ class TestConformBehavior(unittest.TestCase):
             )
         )
         self.assertEqual(self.conform.check(self.tmp), [])
+
+    def test_fallback_parser_matches_skill_md_and_block_lists(self) -> None:
+        text = (REPO / "SKILL.md").read_text(encoding="utf-8")
+        close = re.search(r"\n---\s*(?:\n|$)", text[3:])
+        assert close is not None
+        raw_fm = text[3 : close.start() + 3]
+        parsed = self.conform._parse_frontmatter_fallback(raw_fm)
+        self.assertEqual(self.conform._check_metadata(parsed, raw_fm), [])
+
+        block_fm = (
+            "name: block-skill\n"
+            'description: "Use when testing block YAML lists."\n'
+            "version: 1.2.3\n"
+            'author: "Alice, Bob"\n'
+            "license: MIT\n"
+            "platforms:\n"
+            "  - linux\n"
+            "  - macos\n"
+            "metadata:\n"
+            "  hermes:\n"
+            "    category: software-development\n"
+            "    tags:\n"
+            "      - testing\n"
+            "    related_skills:\n"
+            "      - surgical-audit\n"
+        )
+        parsed_block = self.conform._parse_frontmatter_fallback(block_fm)
+        self.assertEqual(parsed_block["platforms"], ["linux", "macos"])
+        self.assertEqual(self.conform._check_metadata(parsed_block, block_fm), [])
+
+    def test_rejects_long_description_and_non_semver(self) -> None:
+        long_desc = "Use when " + ("a" * 60) + "."
+        text = (
+            "---\n"
+            "name: bad-skill\n"
+            f'description: "{long_desc}"\n'
+            "version: v1.0\n"
+            'author: "Alice"\n'
+            "license: MIT\n"
+            "platforms: [linux]\n"
+            "metadata:\n"
+            "  hermes:\n"
+            "    category: software-development\n"
+            "    tags: [testing]\n"
+            "    related_skills: [surgical-audit]\n"
+            "---\n\n# Bad\n"
+        )
+        (self.tmp / "SKILL.md").write_text(text, encoding="utf-8")
+        problems = self.conform.check(self.tmp)
+        self.assertTrue(any("description is" in p for p in problems))
+        self.assertTrue(any("version is not SemVer" in p for p in problems))
+
+    def test_rejects_nested_skill_md_and_missing_skill_md(self) -> None:
+        empty_dir = self.tmp / "empty"
+        empty_dir.mkdir()
+        self.assertTrue(any("no SKILL.md" in p for p in self.conform.check(empty_dir)))
+
+        self._write_skill()
+        nested = self.tmp / "sub" / "SKILL.md"
+        nested.parent.mkdir()
+        nested.write_text("# nested\n", encoding="utf-8")
+        problems = self.conform.check(self.tmp)
+        self.assertTrue(any("nested SKILL.md" in p for p in problems))
 
 
 if __name__ == "__main__":

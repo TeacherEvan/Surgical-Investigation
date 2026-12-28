@@ -311,6 +311,12 @@ class TestBodyStructure(unittest.TestCase):
         msg = "Must include clarification triggers for unclear scope"
         self.assertTrue(has_triggers, msg)
 
+    def test_step_7_heading_intact(self) -> None:
+        expected = (
+            "### Step 7: External Source Investigation & Step 7.5: Output Formats"
+        )
+        self.assertIn(expected, self.body.splitlines())
+
 
 class TestQuickReference(unittest.TestCase):
     """Validate Quick Reference table is present and well-formed."""
@@ -529,15 +535,19 @@ class TestNewFeatures(unittest.TestCase):
         cls.fm, cls.body = _parse_frontmatter(cls.content)
 
     def test_version_is_1_1_0_or_later(self) -> None:
-        ver = self.fm.get("version", "")
-        match = re.match(r"^(\d+)\.(\d+)\.\d+$", str(ver))
+        ver = str(self.fm.get("version", ""))
+        match = re.match(r"^(\d+)\.(\d+)\.\d+$", ver)
         self.assertIsNotNone(match, f"version not semver: {ver}")
         assert match is not None
         major, minor = int(match.group(1)), int(match.group(2))
         msg = f"Expected version >= 1.5.0, got {ver}"
         self.assertGreaterEqual((major, minor), (1, 5), msg)
-        # Verify tuple comparison accepts future major bumps like 2.0.0.
-        self.assertGreaterEqual((2, 0), (1, 5))
+        pyproject = (REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8")
+        self.assertIn(f'version = "{ver}"', pyproject)
+        agents_md = AGENTS_MD_PATH.read_text(encoding="utf-8")
+        self.assertIn(f"v{ver}", agents_md)
+        sarif_ref = (REFERENCES_DIR / "sarif-schema.md").read_text(encoding="utf-8")
+        self.assertIn(f'"version": "{ver}"', sarif_ref)
 
     def test_search_strategy_selection_step(self) -> None:
         msg = "Missing Step 0.5 (Search Strategy Selection)"
@@ -564,9 +574,24 @@ class TestNewFeatures(unittest.TestCase):
         self.assertTrue(has_budget, "Search budget/reference missing")
 
     def test_search_budgets_table(self) -> None:
-        body_lower = self.body.lower()
-        has_subagent_budget = "subagent" in body_lower or "budget" in body_lower
-        self.assertTrue(has_subagent_budget, "Search budget table/reference missing")
+        ref = (REFERENCES_DIR / "search-strategy-system.md").read_text(encoding="utf-8")
+        header = "## Search Budgets (Per Strategy)"
+        self.assertIn(header, ref)
+        section = ref.split(header, 1)[1].split("\n---\n", 1)[0]
+        self.assertIn(
+            "| Strategy | Max Subagents | Max Sources | Time Budget |", section
+        )
+        for strategy in (
+            "codebase-first",
+            "targeted-docs",
+            "error-driven",
+            "rule-id-driven",
+            "cve-driven",
+            "pattern-driven",
+            "community-pulse",
+            "full-sweep",
+        ):
+            self.assertIn(f"`{strategy}`", section)
 
     def test_incremental_cache_reference(self) -> None:
         self.assertIn("Step 0.7", self.body, "Missing Step 0.7 (Incremental Cache)")
@@ -716,7 +741,11 @@ class TestReportSchemaContract(unittest.TestCase):
         jsonschema.Draft202012Validator.check_schema(schema)
         validator = jsonschema.Draft202012Validator(schema)
 
-        paths = (self.example_path, DOCS_DIR / "surgical-investigation-report.json")
+        paths = (
+            JSON_TEMPLATE_PATH,
+            self.example_path,
+            DOCS_DIR / "surgical-investigation-report.json",
+        )
         for path in paths:
             self.assertTrue(path.is_file(), f"Missing JSON report: {path}")
             doc = json.loads(path.read_text(encoding="utf-8"))
@@ -761,6 +790,8 @@ class TestReportSchemaContract(unittest.TestCase):
             validator.validate(bad_cvss)
 
     def test_sarif_report_uses_1_5_0_and_file_uris(self) -> None:
+        fm, _ = _parse_frontmatter(SKILL_PATH.read_text(encoding="utf-8"))
+        expected_version = str(fm["version"])
         sarif_paths = (
             SARIF_TEMPLATE_PATH,
             DOCS_DIR / "surgical-investigation-report.sarif",
@@ -769,7 +800,7 @@ class TestReportSchemaContract(unittest.TestCase):
             sarif = json.loads(sarif_path.read_text(encoding="utf-8"))
             self.assertEqual(sarif.get("version"), "2.1.0")
             run = sarif["runs"][0]
-            self.assertEqual(run["tool"]["driver"]["version"], "1.6.0")
+            self.assertEqual(run["tool"]["driver"]["version"], expected_version)
             for result in run.get("results", []):
                 for loc in result.get("locations", []):
                     uri = loc["physicalLocation"]["artifactLocation"]["uri"]
@@ -838,6 +869,25 @@ class TestReportHtmlWCAGAndMermaid(unittest.TestCase):
         backend_mmd = backend_path.read_text(encoding="utf-8")
         is_arch_beta = backend_mmd.lstrip().startswith("architecture-beta")
         self.assertTrue(is_arch_beta, "backend-architecture.mmd must be arch-beta")
+
+    def test_reference_mermaid_blocks_declare_accessibility(self) -> None:
+        checked = 0
+        for ref_path in sorted(REFERENCES_DIR.glob("*.md")):
+            text = ref_path.read_text(encoding="utf-8")
+            for match in re.finditer(r"```mermaid\n(.*?)```", text, re.S):
+                block = match.group(1)
+                self.assertIn("accTitle:", block, f"{ref_path.name} missing accTitle:")
+                self.assertIn("accDescr:", block, f"{ref_path.name} missing accDescr:")
+                checked += 1
+        self.assertGreater(checked, 0, "Expected mermaid examples in references/")
+
+    def test_html_reports_have_no_raw_markdown_backticks(self) -> None:
+        html = (DOCS_DIR / "surgical-investigation-report.html").read_text(
+            encoding="utf-8"
+        )
+        match = re.search(r"<main[^>]*>(.*?)</main>", html, re.S)
+        assert match is not None, "Missing <main> element in docs HTML report"
+        self.assertNotIn("`", match.group(1))
 
 
 if __name__ == "__main__":
