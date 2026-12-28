@@ -16,12 +16,12 @@ python3 -B scripts/conform.py .
 pytest -o cache_dir=/tmp/pytest_cache -v tests/
 ruff check --no-cache --select E,W,F,I,B,UP,SIM,C901 scripts/ tests/
 ruff format --check --no-cache scripts/ tests/
-mypy --strict --cache-dir /tmp/mypy_cache scripts/
+mypy --strict --cache-dir /tmp/mypy_cache scripts/ tests/
 shellcheck -x scripts/sync-skill.sh
 yamllint --strict .github/workflows/skill-ci.yml
 check-jsonschema --check-metaschema templates/report.schema.json
 check-jsonschema --schemafile templates/report.schema.json \
-  tests/fixtures/report.example.json docs/surgical-investigation-report.json
+  templates/report.json tests/fixtures/report.example.json docs/surgical-investigation-report.json
 bash scripts/sync-skill.sh check
 ```
 

@@ -119,7 +119,7 @@ See [`references/investigation-scope-and-subagents.md`](references/investigation
 - `AGENTS.md` — Repo conventions, verification commands, and mirror boundaries
 - `templates/` — `report.html`, `report.json`, `report.schema.json`, `report.md`, `report.sarif`
 - `references/` — Strategy system, modern standards, WCAG/Mermaid v11, SARIF 2.1.0, scope & subagents, authoring standards, comparative analysis, OSINT benchmarks, recommendation format, external service auth
-- `scripts/` — `conform.py` (v2), `sync-skill.sh` (v2), `run-ci-locally.py`
+- `scripts/` — `conform.py` (v2), `sync-skill.sh` (v3), `run-ci-locally.py`
 - `tests/` — `skills/`, `scripts/`, and `fixtures/report.example.json`
 - `docs/` — Self-investigation reports, `.mmd` sources, notes, and recommendations
 

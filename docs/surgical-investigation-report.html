@@ -47,7 +47,9 @@
     });
     const renderDiagrams = () => {
         if (document.querySelector('.mermaid')) {
-            mermaid.run({ querySelector: '.mermaid' }).then(() => { window.__mermaidDone = true; });
+            mermaid.run({ querySelector: '.mermaid' })
+                .catch(() => {})
+                .finally(() => { window.__mermaidDone = true; });
         }
     };
     if (document.readyState === 'loading') {
@@ -636,7 +638,7 @@
             <h2><span aria-hidden="true">🎯</span> Project Mission</h2>
             <p><strong>Stated Purpose:</strong> Deep project investigation with strategy-driven search, multi-format output, and AgentSurgery skill composition.</p>
             <p><strong>Success Criteria:</strong> Autonomous analysis across mission, dependencies/SBOM, best practices (including WCAG 2.2 AA and observability), optimality, and agent config; delivery of 4 formats (HTML, JSON Schema 2020-12, Markdown, SARIF 2.1.0) with accessible Mermaid v11 diagrams; or Project-Manager Plan-First / YOLO execution.</p>
-            <p><strong>Stated vs Actual Gap:</strong> Upgraded from v1.4.0 to v1.5.0: added Project-Manager Plan-First (Step 8c) and proportionality gates, upgraded HTML templates and docs reports to Mermaid v11 + ELK + WCAG 2.2 AA contrast/targets/landmarks, fixed schema parity (`unevaluatedProperties: false`, optional `accessibility`/`observability` and `sbom`, valid `agentFiles[].type`), and standardized canonical `conform.py` (v2) + 8-mirror `sync-skill.sh` (v2).</p>
+            <p><strong>Stated vs Actual Gap:</strong> Upgraded from v1.4.0 to v1.5.0: added Project-Manager Plan-First (Step 8c) and proportionality gates, upgraded HTML templates and docs reports to Mermaid v11 + ELK + WCAG 2.2 AA contrast/targets/landmarks, fixed schema parity (<code>unevaluatedProperties: false</code>, optional <code>accessibility</code>/<code>observability</code> and <code>sbom</code>, valid <code>agentFiles[].type</code>), and standardized canonical <code>conform.py</code> (v2) + 8-mirror <code>sync-skill.sh</code> (v2).</p>
         </div>
     </section>
 
@@ -689,7 +691,7 @@
             <p><span class="badge badge-good">Good</span> <code>README.md</code>, <code>AGENTS.md</code>, <code>SKILL.md</code>, and <code>references/</code> match disk paths verified by <code>conform.py</code>. [Tier 1: conform.py v2]</p>
 
             <h3>Accessibility (WCAG 2.2)</h3>
-            <p><span class="badge badge-good">Good</span> HTML reports satisfy SC 1.4.3 (&gt;=4.5:1 composited contrast in dark and light themes), SC 2.4.11 (`scroll-margin-top: 76px`), SC 2.5.8 (`44x44` modal close target), focus trapping, and `prefers-reduced-motion` / `forced-colors` media rules. [Tier 1: W3C WCAG 2.2]</p>
+            <p><span class="badge badge-good">Good</span> HTML reports satisfy SC 1.4.3 (&gt;=4.5:1 composited contrast in dark and light themes), SC 2.4.11 (<code>scroll-margin-top: 76px</code>), SC 2.5.8 (<code>44x44</code> modal close target), focus trapping, and <code>prefers-reduced-motion</code> / <code>forced-colors</code> media rules. [Tier 1: W3C WCAG 2.2]</p>
 
             <h3>Observability</h3>
             <p><span class="badge badge-good">Good</span> CI local runner executes all workflow validation steps without short-circuiting on the first failure, while SARIF 2.1.0 outputs map rules cleanly to file URIs. [Tier 1: run-ci-locally.py &amp; OASIS SARIF 2.1.0]</p>
