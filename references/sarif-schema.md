@@ -91,6 +91,7 @@ Used when generating SARIF output from surgical-investigation (Step 7.5, SARIF f
 
 | Investigation Section | SARIF `ruleId` | Source |
 | ---------------------- | ---------------- | -------- |
+| Mission Verification (Step 2) | `MISSION-GAP` | Stated purpose vs actual implementation divergence |
 | Dependency Audit (Step 3) | `DEPENDENCY-AUDIT` | Dependency versions, security status |
 | Best Practices (Step 4) | `PRACTICE-REVIEW` | Code quality, architecture, testing, security, docs |
 | Implementation Optimality (Step 5) | `OPTIMALITY-REVIEW` | Algorithm, complexity, resources, scalability |

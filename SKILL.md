@@ -88,11 +88,9 @@ Check `docs/external-research/.cache/<strategy>/<query-hash>.json` keyed by `sha
 - **Step 5: Implementation Optimality Check** — Evaluate algorithm fit, Big-O complexity hotspots, memory/CPU/I/O footprint, stronger alternatives, and 10x scalability with Tier 1–2 citations.
 - **Step 6: Agent Files and Documentation Audit** — Run a **dual-agent conflict check** (`ps aux | grep -E 'opencode|antigravity|agy|cursor'`) and surface branch/server/MCP collisions in Step 2; verify skills (`version:` bumps, paths), `~/.hermes/memories/`, configs, `README.md`, `AGENTS.md` accuracy, kanban state, and device notes.
 
-### Step 7: External Source Investigation
+### Step 7: External Source Investigation & Step 7.5: Output Formats
 
-Added 2026-11-27: price-performance and investment-analysis sub-modes per session learning. & Step 7.5: Output Formats
-
-Execute searches in priority order: MCP server -> JSON/REST API (`OSV`, `deps.dev`, GitHub) -> `llms.txt` / official extract -> headless browser fallback. Cite URLs/paths and stop on diminishing returns.
+Execute searches in priority order: MCP server -> JSON/REST API (`OSV`, `deps.dev`, GitHub) -> `llms.txt` / official extract -> headless browser fallback. Cite URLs/paths and stop on diminishing returns. For price-performance or investment-analysis comparisons, pair with `references/comparative-analysis-pattern.md`.
 
 - **Quick Search Mode:** For purely informational queries ("search for X"), offer `1. Quick Search` (Step 0.5 -> Step 7 only, findings without report/build) vs `2. Full Investigation`.
 - **Interactive Refinement:** After Step 7, let the user continue, deepen finding `#N`, exclude a source type, switch strategy, or export findings only.

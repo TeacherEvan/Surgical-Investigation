@@ -121,14 +121,14 @@ Surgical-Investigation orchestrates; delegates to specialized skills.
   "strategy": "string",
   "mission": { "stated": "", "actual": "", "gap": "" },
   "sbom": { "format": "CycloneDX|SPDX", "specVersion": "", "scanner": "", "path": "", "componentCount": 0, "vulnerabilityCount": 0 },
-  "dependencies": [{ "name": "", "version": "", "latest": "", "status": "", "tier": 0, "cvss_v4_vector": "CVSS:4.0/...", "epss": 0.0, "kev": false, "reachable": true }],
+  "dependencies": [{ "name": "", "version": "", "latest": "", "status": "good|warn|bad", "tier": 1, "cvss_v4_vector": "CVSS:4.0/...", "epss": 0.0, "kev": false, "reachable": true }],
   "practices": {
     "codeQuality": [], "architecture": [], "testing": [], "security": [], "performance": [], "documentation": [],
     "accessibility": [], "observability": []
   },
   "optimality": { "algorithm": "", "complexity": "", "resources": "", "alternatives": [], "scalability": "" },
   "agentFiles": [{ "type": "skills|memory|config|docs|kanban|tools|agents-md", "path": "", "status": "current|stale|missing" }],
-  "externalResearch": [{ "strategy": "", "query": "", "source": "", "tier": 0, "finding": "", "url": "" }],
+  "externalResearch": [{ "strategy": "", "query": "", "source": "", "tier": 1, "finding": "", "url": "" }],
   "recommendations": [{ "priority": "high|medium|low", "title": "", "why": "", "what": "", "effort": "", "source": "" }],
   "diagrams": { "backend": "", "frontend": "", "research": "", "entire": "" }
 }

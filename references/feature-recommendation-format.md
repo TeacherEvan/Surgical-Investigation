@@ -14,6 +14,9 @@ When writing recommendations for the surgical-investigation report (Step 8a, sec
 | Webhook/event | Alert/notification event name | `app.export.completed`, `app.alert.breach` |
 | Widget/visual | Dashboard/widget spec | Slider to adjust range with projected outcome update |
 | Effort | Estimated time | 2-3 days |
+| Acceptance criteria | Observable pass/fail conditions | `POST /orders` returns 422 on missing field; valid payload returns 201 |
+| Success metric | Quantified outcome target | `0` unvalidated request bodies reach the handler |
+| ADR stub (high priority) | Nygard ADR file path | `docs/adr/0001-order-validation.md` |
 | Source | Where this came from | Technical architecture subagent + API docs |
 
 ## Interactive feature categories to recommend

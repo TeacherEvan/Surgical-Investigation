@@ -69,6 +69,8 @@ Single decision tree with subgraphs per option:
 
 ```mermaid
 graph TB
+    accTitle: Comparative Multi-Option Decision Tree
+    accDescr: Eligibility branches for Options A, B, and C feeding into a weighted comparative decision node.
     Start([Start: Profile]) --> A{Option A Eligible?}
     Start --> B{Option B Eligible?}
     Start --> C{Option C Eligible?}
@@ -100,6 +102,8 @@ Gantt chart with shared foundation section, option-specific sections, convergent
 
 ```mermaid
 gantt
+    accTitle: Comparative Parallel Timeline
+    accDescr: Shared foundation prerequisites followed by parallel tracks for Options A, B, and C and convergent settlement.
     section Shared Foundation
     Common Prereq          :crit, s1, 2024-01-01, 30d
     
@@ -131,6 +135,8 @@ Shared prerequisites → divergent option tracks → convergent settlement:
 
 ```mermaid
 graph LR
+    accTitle: Comparative Track Dependency Graph
+    accDescr: Shared prerequisites branching into Option A, B, C, and Fallback tracks that converge at settlement.
     Shared[Shared Prereqs] --> OptA[Option A Track]
     Shared --> OptB[Option B Track]
     Shared --> OptC[Option C Track]

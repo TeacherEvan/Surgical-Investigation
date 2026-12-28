@@ -81,7 +81,7 @@ checked against a primary source; the URL is the citation, and the tier follows
 - CISA KEV: <https://www.cisa.gov/known-exploited-vulnerabilities-catalog> — Tier 1
 - EPSS: <https://www.first.org/epss/> — Tier 1
 - CVSS v4.0 metric groups: <https://blog.purplewasp.com/cvss-is-not-risk-vulnerability-prioritisation/> — Tier 3 (explains v4 groups; spec itself is FIRST)
-- CycloneDX / SPDX minimums (BSI TR-03183-2 v2.1.0, 2025-08-20): <https://www.bsi.bund.de/.../BSI-TR-03183-2_v2_1_0.pdf> — Tier 1
+- CycloneDX / SPDX minimums (BSI TR-03183-2 v2.1.0, 2025-08-20): <https://www.bsi.bund.de/dok/TR-03183-en> — Tier 1
 - osv-scanner releases (v2.7.0): <https://github.com/google/osv-scanner/releases> — Tier 2
 - MCP specification revisions: <https://modelcontextprotocol.io/specification/2025-11-25/changelog> — Tier 1
 - AGENTS.md: <https://agents.md/> — Tier 1

@@ -10,7 +10,7 @@
   },
   "sbom": {
     "format": "CycloneDX",
-    "specVersion": "[1.6|2.3]",
+    "specVersion": "[1.6|1.7|3.0.1]",
     "scanner": "[osv-scanner|trivy|syft]",
     "path": "[SBOM PATH]",
     "componentCount": 0,
@@ -125,7 +125,12 @@
       "endpoint": "[REST/GRAPHQL ENDPOINT OR CLI COMMAND]",
       "interactiveControl": "[USER-FACING INTERACTION OR CONTROL]",
       "effort": "[ESTIMATED EFFORT]",
-      "source": "[SOURCE CITATION WITH TIER]"
+      "source": "[SOURCE CITATION WITH TIER]",
+      "acceptanceCriteria": [
+        "[OBSERVABLE ACCEPTANCE CRITERION]"
+      ],
+      "successMetric": "[MEASURABLE SUCCESS METRIC]",
+      "adr": "docs/adr/0001-[slug].md"
     }
   ],
   "diagrams": {
